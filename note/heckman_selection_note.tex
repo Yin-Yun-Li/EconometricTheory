@@ -1,0 +1,389 @@
+\documentclass[12pt]{article}
+
+\usepackage{style_for_note}
+
+\title{Heckman Sample Selection\\
+\large A Control-Function Derivation}
+\author{}
+\date{}
+
+\pagestyle{fancy}
+\fancyhead[L]{Heckman Sample Selection}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\section{Setup and notation}
+
+Suppose we want to study the relationship between education and wages, but a
+person's wage is observed only when that person works. Let $Y_i^*$ denote the
+latent log wage offer and let $S_i$ indicate employment.
+
+For individual $i$, let
+\begin{align*}
+    Y_i^* &= X_i'\beta+\varepsilon_i,
+        &&\text{(outcome equation)},\\
+    S_i^* &= Z_i'\gamma+\nu_i,
+        &&\text{(selection equation)},\\
+    S_i &= \mathds{1}\{S_i^*>0\}.
+\end{align*}
+The latent outcome $Y_i^*$ is observed according to the rule
+\[
+    Y_i=
+    \begin{cases}
+        Y_i^*, & S_i=1,\\
+        \text{unobserved}, & S_i=0.
+    \end{cases}
+\]
+Here the wage equation can be taken to have the Mincer form, where
+\[
+    X_i=(1,\mathit{educ}_i,\mathit{exper}_i,\mathit{exper}_i^2)'.
+\]
+It is useful to write the selection regressors as
+\[
+    Z_i=(X_i',W_i')',
+\]
+where $W_i$ contains variables that shift selection but are excluded from the
+outcome equation.
+
+Normalize $\Var(\nu_i)=1$ and impose the conditional joint-normal model
+\begin{equation}
+\label{eq:joint-normal}
+\begin{pmatrix}
+    \varepsilon_i\\
+    \nu_i
+\end{pmatrix}
+\;\big|\;X_i,Z_i
+\sim
+\mathcal N\!\left[
+\begin{pmatrix}0\\0\end{pmatrix},
+\begin{pmatrix}
+    \sigma_\varepsilon^2 & \rho\sigma_\varepsilon\\
+    \rho\sigma_\varepsilon & 1
+\end{pmatrix}
+\right].
+\end{equation}
+The normalization is necessary because only the sign of $S_i^*$ is observed.
+The parameter $\rho$ connects the selection and outcome equations. When
+$\rho\ne0$, selection on unobservables is possible.
+
+\begin{bbox}
+The problem is not simply that some outcomes are missing. The problem is that
+the event $S_i=1$ contains information about $\nu_i$, which in turn contains
+information about $\varepsilon_i$ whenever $\rho\ne0$.
+\end{bbox}
+
+\section{The causal diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\small},
+    causal node/.style={circle, draw=greenblue, semithick, fill=white,
+        minimum size=8mm, inner sep=1pt},
+    latent node/.style={causal node, dashed, draw=asparagus!80!black},
+    causal edge/.style={-{Latex[length=2mm]}, semithick},
+    node label/.style={draw=none, fill=none, font=\scriptsize, align=center}
+]
+    \node[causal node] (X) at (0,1.25) {$X$};
+    \node[causal node] (W) at (0,-1.25) {$W$};
+    \node[causal node, fill=greenblue!8] (S) at (3,0) {$S$};
+    \node[latent node] (U) at (3,-1.65) {$U$};
+    \node[causal node] (Y) at (6,1.25) {$Y^*$};
+
+    \draw[causal edge] (X) -- (Y);
+    \draw[causal edge] (X) -- (S);
+    \draw[causal edge] (W) -- (S);
+    \draw[causal edge] (U) -- (S);
+    \draw[causal edge] (U) -- (Y);
+
+    \node[node label, above=1mm of X] {wage\\regressors};
+    \node[node label, below=1mm of W] {exclusion\\variable};
+    \node[node label, above=1mm of S] {works};
+    \node[node label, below=1mm of U] {unobserved\\factors};
+    \node[node label, above=1mm of Y] {latent wage\\offer};
+\end{tikzpicture}
+\captionsetup{hypcap=false,width=.92\linewidth}
+\caption{Sample selection: $Y_i^*$ is observed only when $S_i=1$.}
+\label{fig:selection-dag}
+\end{figure}
+
+The dashed node $U$ collects unobserved factors shared by the outcome and
+selection equations. It is the graphical counterpart of the error correlation
+$\rho$ in equation~\eqref{eq:joint-normal}.
+
+\section{From selection to the corrected regression}
+
+The derivation has one central task: find the conditional mean of the outcome
+error among selected observations.
+
+\subsection{How selection truncates the error distribution}
+
+From the selection equation,
+\[
+    S_i=1
+    \quad\Longleftrightarrow\quad
+    \nu_i>-Z_i'\gamma.
+\]
+Under joint normality,
+\begin{equation}
+\label{eq:conditional-error}
+    \E(\varepsilon_i\mid\nu_i)
+    =
+    \frac{\Cov(\varepsilon_i,\nu_i)}{\Var(\nu_i)}\nu_i
+    =\rho\sigma_\varepsilon\nu_i.
+\end{equation}
+Thus, when $\rho\ne0$, selecting observations with sufficiently large
+$\nu_i$ also selects observations with systematically different
+$\varepsilon_i$.
+
+For a standard normal random variable $V$,
+\begin{equation}
+\label{eq:truncated-normal}
+    \E(V\mid V>c)
+    =\frac{\int_c^\infty v\phi(v)\,dv}{1-\Phi(c)}
+    =\frac{\phi(c)}{1-\Phi(c)},
+\end{equation}
+where the last equality follows from $\phi'(v)=-v\phi(v)$. Setting
+$c=-Z_i'\gamma$ and using normal symmetry gives
+\[
+    \E(\nu_i\mid Z_i,S_i=1)
+    =\frac{\phi(Z_i'\gamma)}{\Phi(Z_i'\gamma)}.
+\]
+Define the inverse Mills ratio for a selected observation as
+\begin{equation}
+\label{eq:imr}
+    \lambda_i
+    \equiv
+    \lambda(Z_i'\gamma)
+    =\frac{\phi(Z_i'\gamma)}{\Phi(Z_i'\gamma)}.
+\end{equation}
+Combining equations~\eqref{eq:conditional-error}--\eqref{eq:imr} with the law
+of iterated expectations yields
+\begin{align*}
+    \E(\varepsilon_i\mid X_i,Z_i,S_i=1)
+    &=\E\!\left[
+        \E(\varepsilon_i\mid\nu_i)
+        \;\middle|\;
+        \nu_i>-Z_i'\gamma
+      \right]\\
+    &=\rho\sigma_\varepsilon
+      \E(\nu_i\mid\nu_i>-Z_i'\gamma)\\
+    &=\rho\sigma_\varepsilon\lambda_i.
+\end{align*}
+
+\subsection{The selected-sample regression}
+
+For $S_i=1$, $Y_i=Y_i^*=X_i'\beta+\varepsilon_i$. Taking the conditional
+mean gives
+\begin{equation}
+\label{eq:selected-mean}
+    \E(Y_i\mid X_i,Z_i,S_i=1)
+    =X_i'\beta+\rho\sigma_\varepsilon\lambda_i.
+\end{equation}
+Let
+\[
+    \delta=\rho\sigma_\varepsilon,
+    \quad
+    \eta_i=\varepsilon_i-\delta\lambda_i.
+\]
+By construction,
+\[
+    \E(\eta_i\mid X_i,Z_i,S_i=1)=0,
+\]
+so equation~\eqref{eq:selected-mean} has the regression representation
+\begin{equation}
+\label{eq:infeasible-second-stage}
+    Y_i=X_i'\beta+\delta\lambda_i+\eta_i,
+    \quad S_i=1.
+\end{equation}
+This is an infeasible regression because $\gamma$ is unknown, so $\lambda_i$
+cannot be computed directly.
+
+\begin{bbox}
+The correction is a control-function argument. Selection makes the error mean
+nonzero, and $\lambda_i$ is the control function for that nonzero conditional
+mean. Omitting $\lambda_i$ folds the systematic selection component back into
+the regression error.
+\end{bbox}
+
+To see the omitted-variable problem explicitly, suppose the selected-sample
+regression is estimated without $\lambda_i$. Let
+$n_1=\displaystyle\sum_{i=1}^n S_i$ denote the number of selected observations. The
+uncorrected OLS estimator is
+\begin{align*}
+    \widetilde\beta
+    &=\left(\frac{1}{n_1}\sum_{i:S_i=1}X_iX_i'\right)^{-1}
+      \left(\frac{1}{n_1}\sum_{i:S_i=1}X_iY_i\right)\\
+    &=\beta
+      +\delta
+       \left(\frac{1}{n_1}\sum_{i:S_i=1}X_iX_i'\right)^{-1}
+       \left(\frac{1}{n_1}\sum_{i:S_i=1}X_i\lambda_i\right)
+      +\left(\frac{1}{n_1}\sum_{i:S_i=1}X_iX_i'\right)^{-1}
+       \left(\frac{1}{n_1}\sum_{i:S_i=1}X_i\eta_i\right).
+\end{align*}
+The corrected regression satisfies the conditional moment restriction
+\[
+    \E(X_i\eta_i\mid S_i=1)=0,
+\]
+because $\E(\eta_i\mid X_i,Z_i,S_i=1)=0$. By the law of large numbers,
+\[
+    \frac{1}{n_1}\sum_{i:S_i=1}X_i\eta_i\xrightarrow{p}0,
+\]
+while the other sample moments converge to their population counterparts.
+Consequently,
+\[
+    \widetilde\beta\xrightarrow{p}
+    \beta+
+    \delta
+    \left\{\E(X_iX_i'\mid S_i=1)\right\}^{-1}
+    \E(X_i\lambda_i\mid S_i=1).
+\]
+The raw selected-sample OLS estimator is therefore generally inconsistent when
+$\delta\ne0$ and the inverse Mills ratio is related to $X_i$ in the selected
+sample.
+
+\section{Identification assumptions}
+
+The two-step formula is simple because it carries substantial assumptions.
+
+\begin{asnbox}
+\begin{enumerate}
+    \item \textbf{Latent outcome and threshold selection.}
+    The latent outcome $Y_i^*$ is well defined for all individuals, and
+    selection follows $S_i=\mathds{1}\{Z_i'\gamma+\nu_i>0\}$.
+
+    \item \textbf{Correctly specified conditional means.}
+    The outcome index $X_i'\beta$ and selection index $Z_i'\gamma$ are
+    correctly specified.
+
+    \item \textbf{Joint-normal control function.}
+    Conditional on the regressors, $(\varepsilon_i,\nu_i)$ follows
+    equation~\eqref{eq:joint-normal}. This assumption produces the particular
+    inverse Mills ratio in equation~\eqref{eq:imr}.
+
+    \item \textbf{Pre-selection exogeneity.}
+    Before conditioning on $S_i=1$, the regressors do not predict the two
+    equation errors beyond the modeled indices. Correlation between
+    $\varepsilon_i$ and $\nu_i$ is allowed and is summarized by $\rho$.
+
+    \item \textbf{Excluded-variable relevance.}
+    Holding $X_i$ fixed, $W_i$ changes the probability of selection. In the
+    probit index this requires a nonzero coefficient on $W_i$ and sufficient
+    conditional variation in $W_i$.
+
+    \item \textbf{Outcome exclusion.}
+    Holding $X_i$ fixed, $W_i$ has no direct effect on $Y_i^*$ and does not
+    predict $\varepsilon_i$. A convenient mean restriction is
+    $\E(\varepsilon_i\mid X_i,W_i)=\E(\varepsilon_i\mid X_i)$.
+\end{enumerate}
+\end{asnbox}
+
+An excluded $W_i$ is highly desirable but is not mechanically required for
+the parametric model. If $Z_i=X_i$, the inverse Mills ratio is a nonlinear
+function of the index $X_i'\gamma$. Thus, unless
+$\lambda(X_i'\gamma)$ is perfectly explained by the regressors in $X_i$, the
+second-stage regression can in principle distinguish $X_i'\beta$ from
+$\delta\lambda(X_i'\gamma)$. This is called identification by functional form:
+the distinction is supplied by the curvature of the inverse Mills ratio implied
+by the probit and joint-normality assumptions, rather than by an excluded
+variable. Such identification is often weak and fragile. Over the observed
+range of $X_i$, the inverse Mills ratio may be close to a linear combination of
+$X_i$, making its coefficient difficult to estimate; moreover, misspecifying
+the selection distribution changes the very curvature used for identification.
+
+\begin{bbox}
+The Heckman correction addresses endogenous observation of wages; it does not
+automatically solve endogeneity of education in the wage equation. A causal
+interpretation of the education coefficient additionally requires a credible
+strategy for confounding, measurement error, and any other violations of the
+outcome equation.
+\end{bbox}
+
+\section{The two-step estimator}
+
+\subsection{Step 1: estimate selection}
+
+Use every observation, including those with missing outcomes, to estimate the
+probit model
+\[
+    \Pr(S_i=1\mid Z_i)=\Phi(Z_i'\gamma).
+\]
+Let $\widehat\gamma$ denote the probit estimator. For every selected
+observation, form the generated regressor
+\begin{equation}
+\label{eq:estimated-imr}
+    \widehat\lambda_i
+    =\frac{\phi(Z_i'\widehat\gamma)}
+           {\Phi(Z_i'\widehat\gamma)},
+    \quad S_i=1.
+\end{equation}
+The inverse Mills ratio is large for someone whose observables predict a low
+selection probability but who is nevertheless selected. Such an observation
+must have had a relatively large positive selection shock.
+
+\subsection{Step 2: estimate the corrected outcome equation}
+
+Using only observations with $S_i=1$, estimate
+\begin{equation}
+\label{eq:feasible-second-stage}
+    Y_i=X_i'\beta+\delta\widehat\lambda_i+e_i.
+\end{equation}
+The move from $\lambda_i$ in equation~\eqref{eq:infeasible-second-stage} to
+$\widehat\lambda_i$ in equation~\eqref{eq:feasible-second-stage} is a plug-in
+step: the unknown $\gamma$ is replaced by its first-stage estimate. More
+explicitly,
+\[
+    Y_i
+    =X_i'\beta+\delta\widehat\lambda_i
+    +\underbrace{\eta_i+\delta(\lambda_i-\widehat\lambda_i)}_{e_i}.
+\]
+Consistency of the first-stage probit implies
+$\widehat\gamma\xrightarrow{p}\gamma$. Because the inverse Mills ratio is a
+continuous function of the index, the continuous mapping theorem then gives
+\[
+    \widehat\lambda_i
+    =\lambda(Z_i'\widehat\gamma)
+    \xrightarrow{p}
+    \lambda(Z_i'\gamma)
+    =\lambda_i
+\]
+under regularity conditions.
+
+The coefficient $\delta=\rho\sigma_\varepsilon$ describes selection on
+unobservables:
+\begin{itemize}
+    \item $\delta>0$ indicates positive selection into the observed sample;
+    selected individuals have higher unobserved wage determinants on average.
+    \item $\delta<0$ indicates negative selection.
+    \item $\delta=0$ corresponds to no selection correlation under the model,
+    although missing outcomes remain.
+\end{itemize}
+
+Ordinary second-stage OLS standard errors are not valid because
+$\widehat\lambda_i$ is a generated regressor and the selected-sample error is
+heteroskedastic. One should use the Heckman two-step variance correction or an
+appropriate bootstrap. Full-information maximum likelihood is an alternative
+that estimates the outcome and selection equations jointly.
+
+\begin{summarybox}
+\begin{enumerate}
+    \item Selection implies $S_i=1\iff\nu_i>-Z_i'\gamma$.
+    \item If $\rho\ne0$, this truncation makes
+    $\E(\varepsilon_i\mid Z_i,S_i=1)
+      =\rho\sigma_\varepsilon\lambda_i$ rather than zero.
+    \item A first-stage probit estimates the selection index and produces
+    $\widehat\lambda_i$.
+    \item Adding $\widehat\lambda_i$ to the selected-sample outcome regression
+    controls for the systematic conditional mean of the outcome error.
+    \item The correction is credible only to the extent that its selection,
+    distributional, exogeneity, and exclusion assumptions are credible.
+\end{enumerate}
+\end{summarybox}
+
+\end{document}

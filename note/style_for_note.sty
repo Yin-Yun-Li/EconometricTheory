@@ -1,0 +1,322 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style_for_note}
+
+% Optional Econometrica-compatible font layer.  Keeping this as an option lets
+% documents share all environments in this package without sharing the font.
+\newif\ifnote@econometricafont
+\newif\ifnote@libertinusfont
+\DeclareOption{econometrica}{\note@econometricafonttrue}
+\DeclareOption{libertinus}{\note@libertinusfonttrue}
+\ProcessOptions\relax
+
+% ==========================================
+% 基本頁面與版面設定 (Geometry & Spacing)
+% ==========================================
+% Geometry settings for A4 paper with 3cm margins
+\usepackage[a4paper,margin=3cm]{geometry}
+
+% Set line spacing
+\linespread{1.25}
+
+% Set spacing between paragraphs
+\setlength{\parskip}{0ex plus0.5ex minus0.2ex}
+
+% ==========================================
+% 數學與字體套件 (Math & Fonts)
+% ==========================================
+\usepackage{amsmath}
+\usepackage{amsfonts} 
+\usepackage{dsfont}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{diffcoeff}
+\usepackage{amsthm}
+\usepackage{accents}
+\usepackage{centernot}
+
+% Moderate breathing room around displays and between multiline equations.
+% The short-display skips matter when a brief lead-in immediately precedes
+% mathematics; \jot controls the separation between rows in align/aligned.
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{0.65\baselineskip plus 0.15\baselineskip minus 0.10\baselineskip}%
+  \setlength{\belowdisplayskip}{0.65\baselineskip plus 0.15\baselineskip minus 0.10\baselineskip}%
+  \setlength{\abovedisplayshortskip}{0.35\baselineskip plus 0.10\baselineskip}%
+  \setlength{\belowdisplayshortskip}{0.50\baselineskip plus 0.10\baselineskip minus 0.10\baselineskip}%
+  \setlength{\jot}{0.28\baselineskip}%
+}
+
+\ifnote@econometricafont
+  % Match the official Econometrica author class: T1-encoded Times text with
+  % standard LaTeX/AMS mathematics.  mathrsfs preserves \mathscr in the notes.
+  \usepackage[T1]{fontenc}
+  \usepackage{times}
+  \usepackage{mathrsfs}
+\else
+  \ifnote@libertinusfont
+    % A coordinated Libertinus text and mathematics setup for pdfLaTeX.
+    \usepackage[T1]{fontenc}
+    \usepackage{libertinus}
+    \usepackage{libertinust1math}
+    \usepackage{mathrsfs}
+  \else
+    % Original note typography.
+    \usepackage[scaled = 0.9]{scholax}
+    % The math font must be loaded after amsmath.
+    \usepackage[scaled = 0.95,varbb]{newtxmath}
+  \fi
+\fi
+
+% ==========================================
+% 實用套件 (Utilities & Formatting)
+% ==========================================
+\usepackage{diagbox} 
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{multirow}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{threeparttable}
+\usepackage{caption}
+\usepackage[font=normalsize]{subcaption}
+\captionsetup{format=plain, font=footnotesize, labelfont={sc,color=greenblue}, width=1\textwidth}
+
+% ==========================================
+% 顏色設定 (Colors)
+% ==========================================
+\usepackage{xcolor}
+\definecolor{greenblue}{RGB}{35, 100, 170}
+\definecolor{jordyblue}{RGB}{145, 196, 242}
+\definecolor{pictonblue}{RGB}{61, 165, 217}
+\definecolor{mountbattenpink}{RGB}{166, 128, 140}
+\definecolor{dustyrose}{RGB}{142, 91, 108}
+\definecolor{darkred}{RGB}{170, 38, 35}
+\definecolor{asparagus}{RGB}{107, 170, 117}
+\definecolor{gray75}{gray}{0.75}
+
+% ==========================================
+% 超連結設定 (Hyperref)
+% ==========================================
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    urlcolor=blue,%
+    linkcolor=[rgb]{0.5,0.0,0.0},%
+    citecolor=[rgb]{0,0.2,0.445},%
+    filecolor=[rgb]{0,0,0.4},
+    anchorcolor=[rgb]={0.0,0.1,0.2}%
+}
+
+% ==========================================
+% 定理與環境設定 (Theorem Environments)
+% ==========================================
+% 自訂 QED 符號為實心正方形
+\renewcommand\qedsymbol{\rule{2mm}{2mm}}
+
+% 宣告 break 風格：純粗體、無句號、直接換行
+\newtheoremstyle{break}
+  {\topsep}{\topsep}%
+  {\itshape}{}% 內文斜體
+  {\bfseries}{}% 標題純粗體 (拿掉 \scshape)
+  {\newline}{}% 標題後換行
+  {}% 
+
+% 套用 break 風格
+\theoremstyle{break}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{exercise}{Exercise}[section]
+\newtheorem{property}{Property}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{proposition}{Proposition}
+\newtheorem{ans}{Answer}
+\newtheorem{exer}{Exercise}
+\newtheorem*{corollary}{Corollary}
+\newtheorem*{lemma}{Lemma}
+
+% Remark：標題粗體並加句點，正文從下一行開始
+\newtheoremstyle{remarkbreak}
+  {\topsep}{\topsep}%
+  {\normalfont}{}% 內文正體
+  {\bfseries}{.}% 標題粗體並加句點
+  {\newline}{}% 標題後換行
+
+\theoremstyle{remarkbreak}
+\newtheorem*{remark}{Remark}
+
+% 其他無編號環境維持一般 remark 風格
+\theoremstyle{remark}
+\newtheorem*{question}{Question}
+\newtheorem*{answer}{Answer}
+\newtheorem*{summary}{Summary}
+
+\setcounter{tocdepth}{2}
+
+% 整合 Solution 環境 (基於 proof 環境，自動帶出 QED 符號)
+\newenvironment{solution}{\begin{proof}[Solution]}{\end{proof}}
+
+\newenvironment{rmk}[1][remark]{%
+  \begin{remark}[{#1}]$ $\par\nobreak\ignorespaces
+}{%
+  \end{remark}
+}
+
+\newenvironment{pf}[1][\proofname]{%
+  \begin{proof}[#1]$ $\par\nobreak\ignorespaces
+}{%
+  \end{proof}
+}
+
+% ==========================================
+% 自訂數學指令 (Custom Math Commands)
+% ==========================================
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\nullity}{\operatorname{nullity}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ind}{\mathrel{\perp\!\!\!\perp}}
+\newcommand{\nind}{\centernot{\perp\!\!\!\perp}}
+\newcommand{\iid}{\overset{\text{iid}}{\sim}}
+\newcommand{\cp}{\xrightarrow{p}}
+\newcommand{\cas}{\xrightarrow{a.s.}}
+\newcommand{\cd}{\xrightarrow{d}}
+\newcommand{\clp}{\xrightarrow{L^p}}
+\newcommand{\plim}{\operatorname*{plim}}
+\newcommand{\argmax}{\operatorname*{argmax}}
+\newcommand{\argmin}{\operatorname*{argmin}}
+
+% Brackets
+\newcommand{\bc}[1]{\left\lbrace #1 \right\rbrace} 
+\newcommand{\bp}[1]{\left( #1 \right)} 
+\newcommand{\bs}[1]{\left[ #1 \right]} 
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\of}[1]{{\left( #1 \right)}}
+\newcommand{\innerproduct}[2]{\left\langle #1, #2 \right\rangle}
+
+% Allowing display-style math breaks
+\allowdisplaybreaks
+
+% ==========================================
+% 程式碼與繪圖 (Code Listing & Tikz)
+% ==========================================
+\usepackage{minted}
+\setminted{
+fontsize=\footnotesize, 
+escapeinside=||,
+mathescape=true,
+numbersep=5pt,
+linenos=true,
+autogobble,
+framesep=3mm}
+
+\usepackage{tikz}
+\usepackage{tikz-cd} 
+\usetikzlibrary{shapes,decorations,arrows,calc,arrows.meta,fit,positioning,matrix}
+
+% ==========================================
+% 彩色方框設計 (Tcolorbox)
+% ==========================================
+\usepackage[many]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\fancyhf{}
+
+\tcbset{
+    sharp corners,
+    colback = white,
+    before skip = 1em,    % add extra space before the box
+    after skip = 1em      % add extra space after the box
+}
+
+\newtcolorbox{mybox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  colback=greenblue!10!white,
+  sharp corners
+}
+
+% A titled synthesis box for end-of-section or end-of-note takeaways.
+% The horizontal title band distinguishes it from left-rule remark boxes.
+\newtcolorbox{summarybox}[1][Key takeaways]{
+  enhanced,
+  breakable,
+  boxrule=0pt,
+  frame hidden,
+  borderline north={1pt}{0pt}{dustyrose},
+  borderline south={1pt}{0pt}{dustyrose},
+  colback=dustyrose!10!white,
+  colbacktitle=dustyrose,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={#1},
+  sharp corners,
+  left=3mm,
+  right=3mm,
+  top=2mm,
+  bottom=2mm
+}
+
+\newtcolorbox{bbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{greenblue},
+  colback=greenblue!10!white,
+  sharp corners
+}
+
+\newtcolorbox{gbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{asparagus},
+  colback=asparagus!10!white,
+  sharp corners
+}
+
+\newtcolorbox{pbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{mountbattenpink},
+  colback=mountbattenpink!10!white,
+  sharp corners
+}
+
+\newtcolorbox{dbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{darkgray},
+  colback=darkgray!10!white,
+  sharp corners
+}
+
+% A plain framed box for procedures written as Step 1, Step 2, ...
+\newtcolorbox{stepbox}{
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=black,
+  boxrule=0.5pt,
+  sharp corners,
+  left=7mm,
+  right=3mm,
+  top=1mm,
+  bottom=1mm
+}
+
+% 將自訂方框與定理環境結合
+\newenvironment{defbox}{\begin{bbox}\begin{definition}}{\end{definition}\end{bbox}}
+\newenvironment{thmbox}{\begin{gbox}\begin{theorem}}{\end{theorem}\end{gbox}}
+\newenvironment{quebox}{\begin{pbox}\begin{question}}{\end{question}\end{pbox}}
+\newenvironment{asnbox}{\begin{pbox}\begin{assumption}}{\end{assumption}\end{pbox}}
+\newenvironment{pfbox}{\begin{dbox}\begin{pf}}{\end{pf}\end{dbox}}

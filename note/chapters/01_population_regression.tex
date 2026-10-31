@@ -1,0 +1,764 @@
+\section{Population Regression}
+
+\subsection{Conditional Expectation}
+
+Let the random vector $(Y,\mathbf{X}')'$ in the population follow the joint
+distribution $F_{Y,\mathbf{X}}$, where $Y$ is a scalar outcome and
+\[
+    \mathbf{X}=(1,X_1,\ldots,X_k)'
+\]
+is a vector of regressors. The joint distribution $F_{Y,\mathbf{X}}$ determines the CEF
+and population regression.\footnote{A random sample is used only to estimate
+these population objects. Different random samples generally produce different
+estimates.} Throughout this note, $\mathbf{X}$ includes an intercept unless stated
+otherwise, and the random variables under consideration have finite second
+moments. All equalities between random variables are understood to hold almost
+surely.
+
+\begin{defbox}[Conditional expectation function]
+The \emph{conditional expectation function} (CEF) of $Y$ given $\mathbf{X}$ is
+\[
+    m(\mathbf{X})\equiv \E(Y\mid \mathbf{X}).
+\]
+It is a function of $\mathbf{X}$ that assigns to each value of $\mathbf{X}$ the corresponding
+conditional mean of $Y$.
+\end{defbox}
+
+Define the CEF error by
+\[
+    \varepsilon=Y-m(\mathbf{X}).
+\]
+By construction,
+\begin{equation}
+\label{eq:cef-zero-mean}
+    \E(\varepsilon\mid \mathbf{X})=0.
+\end{equation}
+Consequently, for every square-integrable function $h(\mathbf{X})$,
+\begin{equation}
+\label{eq:cef-orthogonality}
+    \E\!\left[h(\mathbf{X})\varepsilon\right]
+    =\E\!\left[h(\mathbf{X})\E(\varepsilon\mid \mathbf{X})\right]
+    =0.
+\end{equation}
+Thus, the CEF error is orthogonal not merely to the components of $\mathbf{X}$, but to
+every admissible function of $\mathbf{X}$.
+
+\begin{thmbox}[CEF as the Best-predictor]
+Among all square-integrable functions of $\mathbf{X}$, the CEF minimizes mean squared
+prediction error:
+\[
+    m(\mathbf{X})
+    \in
+    \argmin_{g(\mathbf{X})}\E\!\left[(Y-g(\mathbf{X}))^2\right].
+\]
+The minimizer is unique up to equality almost surely.
+\end{thmbox}
+
+\begin{pfbox}
+For any square-integrable $g(\mathbf{X})$, write
+\[
+    Y-g(\mathbf{X})
+    =\underbrace{Y-m(\mathbf{X})}_{\varepsilon}
+     +\underbrace{m(\mathbf{X})-g(\mathbf{X})}_{\text{function of }\mathbf{X}}.
+\]
+Squaring and taking expectations gives
+\begin{align*}
+    \E\!\left[(Y-g(\mathbf{X}))^2\right]
+    &=\E(\varepsilon^2)
+      +\E\!\left[(m(\mathbf{X})-g(\mathbf{X}))^2\right]\\
+    &\quad
+      +2\E\!\left[
+        \varepsilon\bigl(m(\mathbf{X})-g(\mathbf{X})\bigr)
+      \right].
+\end{align*}
+The cross term is zero by equation~\eqref{eq:cef-orthogonality}. Hence
+\[
+    \E\!\left[(Y-g(\mathbf{X}))^2\right]
+    =\E\!\left[(Y-m(\mathbf{X}))^2\right]
+     +\E\!\left[(m(\mathbf{X})-g(\mathbf{X}))^2\right].
+\]
+The second term is nonnegative and equals zero if and only if
+$g(\mathbf{X})=m(\mathbf{X})$ almost surely.
+\end{pfbox}
+
+\begin{remark}
+The word ``best'' refers to the loss function being used. The CEF is the best
+predictor under squared-error loss; a different loss function may lead to a
+different optimal predictor.
+\end{remark}
+
+\subsection{Projection Geometry}
+
+Before deriving population regression, we collect the linear-algebra facts
+behind the calculation.
+
+\begin{defbox}[Inner product space]
+A real vector space $\mathcal H$ is an \emph{inner product space} if it is
+equipped with a map
+\[
+    \innerproduct{\cdot}{\cdot}:\mathcal H\times\mathcal H\to\mathbb R
+\]
+such that, for all $U,V,W\in\mathcal H$ and $a,b\in\mathbb R$,
+\begin{enumerate}
+    \item $\innerproduct{aU+bV}{W}
+          =a\innerproduct{U}{W}+b\innerproduct{V}{W}$;
+    \item $\innerproduct{U}{V}=\innerproduct{V}{U}$;
+    \item $\innerproduct{U}{U}\ge0$;
+    \item $\innerproduct{U}{U}=0$ if and only if $U=0$ in $\mathcal H$.
+\end{enumerate}
+The induced norm is $\norm{U}=\sqrt{\innerproduct{U}{U}}$.
+\end{defbox}
+
+\begin{thmbox}[The $L^2$ inner product]
+For regression, consider the space
+\[
+    L^2=\left\{U:\E(U^2)<\infty\right\},
+\]
+where random variables that are equal almost surely are treated as the same
+element. For $U,V\in L^2$, define
+\[
+    \innerproduct{U}{V}=\E(UV).
+\]
+Then $L^2$, equipped with this operation, is a real inner product space. Its
+induced norm satisfies
+\[
+    \norm{U}_2=\sqrt{\E(U^2)}.
+\]
+\end{thmbox}
+
+\begin{pfbox}
+We first verify that $L^2$ is a vector space. If $U,V\in L^2$ and
+$a,b\in\mathbb R$, then
+\[
+    (aU+bV)^2
+    \le 2a^2U^2+2b^2V^2.
+\]
+The right-hand side has finite expectation, so $aU+bV\in L^2$.
+
+Next, the proposed inner product is finite. The elementary inequality
+$2\abs{UV}\le U^2+V^2$ gives
+\[
+    \E\abs{UV}
+    \le \frac{1}{2}\left[\E(U^2)+\E(V^2)\right]
+    <\infty.
+\]
+Thus $UV$ is integrable and $\E(UV)$ is well defined.
+We now verify the four inner-product properties:
+\begin{enumerate}
+    \item Linearity follows from linearity of expectation:
+    \[
+        \innerproduct{aU+bV}{W}
+        =\E[(aU+bV)W]
+        =a\E(UW)+b\E(VW).
+    \]
+
+    \item Symmetry follows from $UV=VU$:
+    \[
+        \innerproduct{U}{V}=\E(UV)=\E(VU)=\innerproduct{V}{U}.
+    \]
+
+    \item Since $U^2\ge0$,
+    \[
+        \innerproduct{U}{U}=\E(U^2)\ge0.
+    \]
+
+    \item If $U=0$ almost surely, then $\E(U^2)=0$. Conversely, because
+    $U^2$ is nonnegative, $\E(U^2)=0$ implies $U^2=0$ almost surely and hence
+    $U=0$ as an element of $L^2$.
+\end{enumerate}
+Therefore the stated operation defines an inner product on $L^2$.
+\end{pfbox}
+
+\begin{thmbox}[Cauchy--Schwarz inequality]
+For any $U,V$ in a real inner product space,
+\[
+    \abs{\innerproduct{U}{V}}
+    \le \norm{U}\norm{V}.
+\]
+In particular, for $U,V\in L^2$,
+\[
+    \abs{\E(UV)}
+    \le \sqrt{\E(U^2)}\sqrt{\E(V^2)}.
+\]
+\end{thmbox}
+
+\begin{pfbox}
+If $V=0$, the result is immediate. If $V\ne0$, then for every
+$t\in\mathbb R$,
+\[
+    0
+    \le \norm{U-tV}^2
+    =\norm{U}^2-2t\innerproduct{U}{V}+t^2\norm{V}^2.
+\]
+Setting
+\[
+    t=\frac{\innerproduct{U}{V}}{\norm{V}^2}
+\]
+gives
+\[
+    0
+    \le \norm{U}^2
+       -\frac{\innerproduct{U}{V}^2}{\norm{V}^2}.
+\]
+Hence
+$\innerproduct{U}{V}^2\le\norm{U}^2\norm{V}^2$, and taking square roots
+yields the result.
+\end{pfbox}
+
+\begin{remark}\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+    \item \textbf{Equivalence classes.}\par
+    Treating random variables as equivalence classes is essential for positive
+    definiteness. A random variable that differs from zero only on an event of
+    probability zero has $L^2$ norm zero and therefore represents the zero
+    element of $L^2$.
+
+    \item \textbf{Orthogonality.}\par
+    Two random variables $U,V\in L^2$ are \emph{orthogonal}, written
+    $U\perp V$, when
+    \[
+        \innerproduct{U}{V}=\E(UV)=0.
+    \]
+
+    \item \textbf{Best approximation.}\par
+    Because
+    \[
+        \norm{Y-g}_2^2=\E[(Y-g)^2],
+    \]
+    minimizing mean squared error is the same as finding the element of an
+    admissible set that is closest to $Y$ in the $L^2$ norm.
+\end{enumerate}
+\end{remark}
+
+\Needspace{18\baselineskip}
+\begin{defbox}[Orthogonal projection]
+Let $(V,\innerproduct{\cdot}{\cdot})$ be a finite-dimensional inner product
+space, and let $E$ be a subspace of $V$. Let
+$\{\mathbf{u}_j\}_{j=1}^k$ be an orthonormal basis of $E$, and write
+$\mathbf{U}=(\mathbf{u}_1,\ldots,\mathbf{u}_k)$. The projection operator onto $E$ is defined by
+\[
+    P_E(\mathbf{y})
+    =\sum_{j=1}^k\innerproduct{\mathbf{y}}{\mathbf{u}_j}\mathbf{u}_j
+    =\mathbf{U}\mathbf{U}'\mathbf{y}.
+\]
+\end{defbox}
+
+\begin{remark}\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+    \item \textbf{Simple case.} If $E=\spn\{\mathbf{x}\}$, then
+    \[
+        P_E(\mathbf{y})
+        =\mathbf{x}\frac{\innerproduct{\mathbf{x}}{\mathbf{y}}}{\innerproduct{\mathbf{x}}{\mathbf{x}}}
+        =\mathbf{x}\frac{\mathbf{x}'\mathbf{y}}{\mathbf{x}'\mathbf{x}}.
+    \]
+    \item \textbf{Regression version.} If $E=\Ima(\mathbf{X})$, then
+    \[
+        P_E(\mathbf{y})=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}=\mathbf{X}\widehat{\boldsymbol{\beta}}.
+    \]
+\end{enumerate}
+\end{remark}
+
+\begin{thmbox}[Projection and minimal distance]
+Let $E$ be a finite-dimensional subspace of an inner product space
+$\mathcal H$. For every $\mathbf{v}\in\mathcal H$,
+\begin{enumerate}
+    \item $P_E(\mathbf{v})\in E$;
+    \item $\mathbf{v}-P_E(\mathbf{v})$ is orthogonal to every element of $E$;
+    \item for every $\mathbf{z}\in E$,
+    \[
+        \norm{\mathbf{v}-\mathbf{z}}^2
+        =\norm{\mathbf{v}-P_E(\mathbf{v})}^2+\norm{P_E(\mathbf{v})-\mathbf{z}}^2.
+    \]
+\end{enumerate}
+Consequently, $P_E(\mathbf{v})$ is the unique element of $E$ closest to $\mathbf{v}$.
+\end{thmbox}
+
+Indeed, the two components in the decomposition
+\[
+    \mathbf{v}-\mathbf{z}
+    =\bigl[\mathbf{v}-P_E(\mathbf{v})\bigr]+\bigl[P_E(\mathbf{v})-\mathbf{z}\bigr]
+\]
+are orthogonal, so the displayed norm identity is the Pythagorean theorem in
+the inner product space $\mathcal H$.
+
+Let $\mathbf{Q}=(Q_1,\ldots,Q_p)'$ be a collection of square-integrable random
+variables and define their linear span by
+\[
+    \mathcal L_{\mathbf{Q}}
+    =\left\{\mathbf{Q}'\mathbf{c}:\mathbf{c}\in\mathbb R^p\right\}.
+\]
+This is a finite-dimensional subspace of $L^2$.
+
+\begin{remark}\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+    \item \textbf{Random variable.}\par
+    On an underlying probability space $\Omega$, an outcome
+    $Y:\Omega\to\mathbb R$ is a random variable and therefore an element of
+    $L^2$ when $\E(Y^2)<\infty$.
+
+    \item \textbf{Regressor random vector.}\par
+    The map $\mathbf{Q}:\Omega\to\mathbb R^p$ is a random vector. For a fixed
+    coefficient vector $\mathbf{c}\in\mathbb R^p$, $\mathbf{Q}'\mathbf{c}$ is a scalar random variable.
+    Thus $\mathcal L_{\mathbf{Q}}$ is a set of random variables in $L^2$, not a subset of
+    $\mathbb R^p$.
+
+    \item \textbf{Realized vector.}\par
+    For a particular $\omega\in\Omega$, write $\mathbf{q}=\mathbf{Q}(\omega)$ and
+    $y=Y(\omega)$. The ordinary vector $\mathbf{q}\in\mathbb R^p$ is a realization of
+    $\mathbf{Q}$, and $\mathbf{q}'\mathbf{c}$ is the corresponding realization of the random variable
+    $\mathbf{Q}'\mathbf{c}$.
+\end{enumerate}
+\end{remark}
+
+\begin{defbox}[Gram matrix]
+The \emph{Gram matrix} of $Q_1,\ldots,Q_p$ is the matrix of their pairwise
+inner products:
+\[
+    \mathbf{G}(\mathbf{Q})
+    =\bigl[\innerproduct{Q_j}{Q_\ell}\bigr]_{j,\ell=1}^p
+    =\bigl[\E(Q_jQ_\ell)\bigr]_{j,\ell=1}^p
+    =\E(\mathbf{Q}\mathbf{Q}').
+\]
+Its diagonal entries are the squared $L^2$ norms of the $Q_j$, and its
+off-diagonal entries record their pairwise inner products.
+\end{defbox}
+
+For example, consider an intercept and one scalar regressor $Z$:
+\[
+    \mathbf{Q}=
+    \begin{pmatrix}
+        1\\ Z
+    \end{pmatrix}.
+\]
+Then
+\[
+    \mathbf{Q}\mathbf{Q}'
+    =
+    \begin{pmatrix}
+        1 & Z\\
+        Z & Z^2
+    \end{pmatrix},
+\]
+and hence
+\[
+    \mathbf{G}(\mathbf{Q})
+    =\E(\mathbf{Q}\mathbf{Q}')
+    =
+    \begin{pmatrix}
+        1 & \E(Z)\\
+        \E(Z) & \E(Z^2)
+    \end{pmatrix}.
+\]
+
+For every $\mathbf{c}\in\mathbb R^p$,
+\[
+    \mathbf{c}'\mathbf{G}(\mathbf{Q})\mathbf{c}=\E[(\mathbf{Q}'\mathbf{c})^2]=\norm{\mathbf{Q}'\mathbf{c}}_2^2\ge0.
+\]
+Thus $\mathbf{G}(\mathbf{Q})$ is positive semidefinite. It is nonsingular precisely when no
+nonzero $\mathbf{c}$ satisfies $\mathbf{Q}'\mathbf{c}=0$ almost surely; in regression language, this
+rules out perfect multicollinearity.
+
+
+
+\begin{thmbox}[Finite-dimensional projection]
+Suppose the Gram matrix
+\[
+    \mathbf{G}=\E(\mathbf{Q}\mathbf{Q}')
+\]
+is nonsingular. The unique element $\mathbf{Q}'\mathbf{c}^*\in\mathcal L_{\mathbf{Q}}$ closest to
+$Y\in L^2$ is the projection
+\[
+    P_{\mathcal L_{\mathbf{Q}}}(Y)=\mathbf{Q}'\mathbf{c}^*,
+\]
+and is characterized by
+\begin{equation}
+\label{eq:abstract-normal-equations}
+    \E\!\left[\mathbf{Q}(Y-\mathbf{Q}'\mathbf{c}^*)\right]=\mathbf 0.
+\end{equation}
+This is a $p$-dimensional vector equation.
+Equivalently,
+\[
+    \mathbf{c}^*=\bigl[\E(\mathbf{Q}\mathbf{Q}')\bigr]^{-1}\E(\mathbf{Q}Y).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+For any $\mathbf{c}\in\mathbb R^p$,
+\begin{align*}
+    \E[(Y-\mathbf{Q}'\mathbf{c})^2]
+    &=\E(Y^2)-2\mathbf{c}'\E(\mathbf{Q}Y)+\mathbf{c}'\E(\mathbf{Q}\mathbf{Q}')\mathbf{c}.
+\end{align*}
+The first-order condition is
+\[
+    -2\E(\mathbf{Q}Y)+2\E(\mathbf{Q}\mathbf{Q}')\mathbf{c}=\mathbf 0,
+\]
+which is precisely equation~\eqref{eq:abstract-normal-equations}. Since
+$\mathbf{G}=\E(\mathbf{Q}\mathbf{Q}')$ is positive definite,
+\[
+    \mathbf{c}^*=\mathbf{G}^{-1}\E(\mathbf{Q}Y).
+\]
+
+The same conclusion can be seen geometrically. Let the scalar projection
+error be $e^*=Y-\mathbf{Q}'\mathbf{c}^*$. Equation~\eqref{eq:abstract-normal-equations} gives
+$\E(\mathbf{Q}e^*)=\mathbf 0$. Hence, for any $\mathbf{Q}'\mathbf{c}\in\mathcal L_{\mathbf{Q}}$,
+\[
+    \E[e^*(\mathbf{Q}'\mathbf{c})]
+    =\mathbf{c}'\E(\mathbf{Q}e^*)=\mathbf{c}'\mathbf 0=0.
+\]
+Thus $e^*$ is orthogonal to the entire subspace $\mathcal L_{\mathbf{Q}}$, and
+\[
+    \norm{Y-\mathbf{Q}'\mathbf{c}}_2^2
+    =\norm{e^*}_2^2+\norm{\mathbf{Q}'(\mathbf{c}^*-\mathbf{c})}_2^2.
+\]
+The second term is minimized uniquely at $\mathbf{c}=\mathbf{c}^*$.
+\end{pfbox}
+
+The projection is performed in $L^2$ before any realization is observed:
+\[
+    P_{\mathcal L_{\mathbf{Q}}}(Y)=\mathbf{Q}'\mathbf{c}^*.
+\]
+Evaluating this random-variable identity at a particular $\omega$ gives the
+fitted realization $\mathbf{q}'\mathbf{c}^*$.
+
+
+
+% \begin{remark}
+% The following theorem expresses the same projection defined above without
+% first constructing an orthonormal basis of $\mathcal L_{\mathbf{Q}}$. When the components of $\mathbf{Q}$
+% are not orthonormal, the Gram matrix accounts for their inner products. If
+% they form an orthonormal basis, then $\mathbf{G}(\mathbf{Q})=I_p$ and the formula reduces to
+% \[
+%     P_{\mathcal L_{\mathbf{Q}}}(Y)
+%     =\sum_{j=1}^p\innerproduct{Y}{Q_j}Q_j.
+% \]
+% \end{remark}
+
+\subsection{Best Linear Prediction}
+
+\begin{defbox}[Population regression]
+For any $\mathbf{b}\in\mathbb R^{k+1}$, $\mathbf{X}'\mathbf{b}$ is a linear predictor of $Y$ given $\mathbf{X}$.
+The \emph{population regression} of $Y$ on $\mathbf{X}$ is
+\[
+    \mathscr P(Y\mid \mathbf{X})
+    \equiv \mathbf{X}'\boldsymbol{\beta}
+    =\beta_0+\sum_{j=1}^k X_j\beta_j,
+\]
+where
+\begin{equation}
+\label{eq:blp-definition}
+    \boldsymbol{\beta}=(\beta_0,\beta_1,\ldots,\beta_k)'
+    \in
+    \argmin_{\mathbf{b}\in\mathbb R^{k+1}}\E[(Y-\mathbf{X}'\mathbf{b})^2].
+\end{equation}
+It is the orthogonal projection of $Y$ onto
+$\mathcal L_{\mathbf{X}}=\spn\{1,X_1,\ldots,X_k\}$; that is,
+\[
+    \mathscr P(Y\mid \mathbf{X})=P_{\mathcal L_{\mathbf{X}}}(Y)=\mathbf{X}'\boldsymbol{\beta}.
+\]
+\end{defbox}
+
+The first component of $\mathbf{X}$ is one, so $\mathbf{X}'\boldsymbol{\beta}$ includes an intercept and the
+linear predictor is not forced through the origin.
+
+\begin{thmbox}[Best linear predictor]
+The population regression $\mathscr P(Y\mid \mathbf{X})=\mathbf{X}'\boldsymbol{\beta}$ is the
+\emph{best linear predictor}
+(BLP) of $Y$ given $\mathbf{X}$: it minimizes mean squared error among all linear
+predictors $\mathbf{X}'\mathbf{b}$. If $\E(\mathbf{X}\mathbf{X}')$ is full rank, its coefficient is unique and
+satisfies
+\[
+    \boldsymbol{\beta}
+    =\bigl[\E(\mathbf{X}\mathbf{X}')\bigr]^{-1}\E(\mathbf{X}Y).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+Let
+\[
+    S(\mathbf{b})
+    =\E[(Y-\mathbf{X}'\mathbf{b})^2]
+    =\E\!\left[
+        \operatorname{tr}\!\left((\mathbf{X}'\mathbf{b}-Y)'(\mathbf{X}'\mathbf{b}-Y)\right)
+      \right].
+\]
+Applying the differential and using the linearity of expectation gives
+\begin{align*}
+    dS(\mathbf{b})
+    &=\E\!\left[
+        \operatorname{tr}\!\left(
+          d(\mathbf{X}'\mathbf{b}-Y)'(\mathbf{X}'\mathbf{b}-Y)
+        \right)
+        +\operatorname{tr}\!\left(
+          (\mathbf{X}'\mathbf{b}-Y)'d(\mathbf{X}'\mathbf{b}-Y)
+        \right)
+      \right]\\
+    &=\E\!\left[
+        \operatorname{tr}\!\left(
+          (\mathbf{X}'\,d\mathbf{b})'(\mathbf{X}'\mathbf{b}-Y)
+        \right)
+        +\operatorname{tr}\!\left(
+          (\mathbf{X}'\mathbf{b}-Y)'\mathbf{X}'\,d\mathbf{b}
+        \right)
+      \right]\\
+    &=\E\!\left[
+        2\operatorname{tr}\!\left((\mathbf{X}'\mathbf{b}-Y)'\mathbf{X}'\,d\mathbf{b}\right)
+      \right]\\
+    &=2\operatorname{tr}\!\left(
+        \E\!\left[(\mathbf{X}'\mathbf{b}-Y)'\mathbf{X}'\right]d\mathbf{b}
+      \right).
+\end{align*}
+By the Riesz representation theorem,
+\[
+\begin{aligned}
+    \nabla_{\mathbf{b}} S(\mathbf{b})
+    &=2\left(\E\!\left[(\mathbf{X}'\mathbf{b}-Y)'\mathbf{X}'\right]\right)'\\
+    &=2\E\!\left[\mathbf{X}(\mathbf{X}'\mathbf{b}-Y)\right]\\
+    &=2\E(\mathbf{X}\mathbf{X}')\mathbf{b}-2\E(\mathbf{X}Y).
+\end{aligned}
+\]
+At the minimizer, $\nabla_{\mathbf{b}}S(\boldsymbol{\beta})=\mathbf 0$. Therefore
+\[
+    \E(\mathbf{X}\mathbf{X}')\boldsymbol{\beta}=\E(\mathbf{X}Y),
+\]
+and full rank of $\E(\mathbf{X}\mathbf{X}')$ gives
+\[
+    \boldsymbol{\beta}=\bigl[\E(\mathbf{X}\mathbf{X}')\bigr]^{-1}\E(\mathbf{X}Y).
+\]
+\end{pfbox}
+
+\begin{samepage}
+The first-order condition may equivalently be written as
+\begin{align}
+\label{eq:population-normal-equations}
+    &\E\!\left[\mathbf{X}(Y-\mathbf{X}'\boldsymbol{\beta})\right]=\mathbf 0,\\
+\label{eq:population-matrix-normal-equation}
+    &\E(\mathbf{X}\mathbf{X}')\boldsymbol{\beta}=\E(\mathbf{X}Y).
+\end{align}
+These are the population normal equations. The first equation is a
+$(k+1)$-dimensional vector restriction. Since the first component of $\mathbf{X}$ is
+one, its first component is the scalar restriction
+\[
+    \E(Y-\mathbf{X}'\boldsymbol{\beta})=0.
+\]
+\end{samepage}
+
+
+With a single nonconstant scalar regressor $Z$, so that $\mathbf{X}=(1,Z)'$, the
+normal equations imply
+\[
+    \beta_1
+    =\frac{\Cov(Z,Y)}{\Var(Z)},
+    \quad
+    \beta_0=\E(Y)-\beta_1\E(Z).
+\]
+
+
+The following table translates the projection notation $P_E(\mathbf{v})$ into random
+variables and population regression.
+
+\begin{center}
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{0.19\textwidth}p{0.31\textwidth}p{0.38\textwidth}@{}}
+\toprule
+Concept & Inner product space & Population regression\\
+\midrule
+Ambient element
+& $\mathbf{v}\in V$
+& $Y\in L^2$\\
+Subspace
+& $E\subseteq V$
+& $\mathcal L_{\mathbf{X}}=\spn\{1,X_1,\ldots,X_k\}$\\
+Projection
+& $P_E(\mathbf{v})$
+& $P_{\mathcal L_{\mathbf{X}}}(Y)=\mathscr P(Y\mid \mathbf{X})=\mathbf{X}'\boldsymbol{\beta}$\\
+Residual
+& $\mathbf{v}-P_E(\mathbf{v})$
+& $e=Y-\mathscr P(Y\mid \mathbf{X})=Y-\mathbf{X}'\boldsymbol{\beta}$\\
+Orthogonality
+& $\innerproduct{\mathbf{v}-P_E(\mathbf{v})}{\mathbf{z}}=0\quad\forall \mathbf{z}\in E$
+& $\E[e(\mathbf{X}'\mathbf{c})]=0\quad\forall \mathbf{X}'\mathbf{c}\in\mathcal L_{\mathbf{X}}$\\
+Squared distance
+& $\norm{\mathbf{v}-\mathbf{z}}^2$
+& $\E[(Y-\mathbf{X}'\mathbf{b})^2]$\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+The orthogonality statement in the last column is equivalently
+\[
+    \E(\mathbf{X}e)=\mathbf 0,
+\]
+because $\E[e(\mathbf{X}'\mathbf{c})]=\mathbf{c}'\E(\mathbf{X}e)$. The constant direction has not been omitted:
+since the first component of $\mathbf{X}$ is one, choosing
+$\mathbf{c}=(1,0,\ldots,0)'$ gives $\E(e)=0$.
+
+
+
+\begin{remark}
+Population regression is a property of the joint distribution of $(Y,\mathbf{X})$.
+No random sample is needed to define it. Sample OLS is an estimator of this
+population projection.
+\end{remark}
+
+\subsection{CEF and Regression}
+
+The CEF is the best predictor among all functions of $\mathbf{X}$, whereas population
+regression is the best predictor within the smaller class of linear functions.
+The following results connect the two objects.
+
+To express this distinction using projection notation, define
+\[
+    \mathcal H_{\mathbf{X}}
+    =\left\{g(\mathbf{X})\in L^2\right\}.
+\]
+Then
+\[
+    \mathcal L_{\mathbf{X}}\subseteq\mathcal H_{\mathbf{X}}\subseteq L^2,
+\]
+and the two predictors are
+\[
+    P_{\mathcal H_{\mathbf{X}}}(Y)=m(\mathbf{X})=\E(Y\mid \mathbf{X}),
+    \quad
+    P_{\mathcal L_{\mathbf{X}}}(Y)=\mathscr P(Y\mid \mathbf{X})=\mathbf{X}'\boldsymbol{\beta}.
+\]
+The CEF projects $Y$ onto all square-integrable functions of $\mathbf{X}$, while
+population regression projects $Y$ onto only the linear span of the included
+regressors.
+
+\begin{thmbox}[Linear-CEF theorem]
+If the CEF is linear,
+\[
+    \E(Y\mid \mathbf{X})=\mathbf{X}'\boldsymbol{\beta}^\circ,
+\]
+then the population regression equals the CEF:
+\[
+    \mathbf{X}'\boldsymbol{\beta}=\E(Y\mid \mathbf{X}),
+    \quad
+    \boldsymbol{\beta}=\boldsymbol{\beta}^\circ,
+\]
+provided the population regression coefficients are uniquely identified.
+\end{thmbox}
+
+\begin{pfbox}
+By construction of the CEF,
+\begin{align*}
+    \E\!\left[\mathbf{X}\bigl(Y-\E(Y\mid \mathbf{X})\bigr)\right]
+    &=\E\!\left[\mathbf{X}Y-\mathbf{X}\E(Y\mid \mathbf{X})\right]\\
+    &=\E(\mathbf{X}Y)-\E\!\left[\E(\mathbf{X}Y\mid \mathbf{X})\right]\\
+    &=\mathbf 0.
+\end{align*}
+Since $\E(Y\mid \mathbf{X})=\mathbf{X}'\boldsymbol{\beta}^\circ$,
+\[
+    \E\!\left(\mathbf{X}Y-\mathbf{X}\mathbf{X}'\boldsymbol{\beta}^\circ\right)=\mathbf 0.
+\]
+If $\E(\mathbf{X}\mathbf{X}')$ is full rank, then
+\[
+    \bigl[\E(\mathbf{X}\mathbf{X}')\bigr]^{-1}\E(\mathbf{X}Y)=\boldsymbol{\beta}^\circ.
+\]
+The left-hand side is the population regression coefficient $\boldsymbol{\beta}$.
+Therefore $\boldsymbol{\beta}=\boldsymbol{\beta}^\circ$ and $\mathbf{X}'\boldsymbol{\beta}=\E(Y\mid \mathbf{X})$.
+\end{pfbox}
+
+\begin{thmbox}[Regression--CEF theorem]
+Even when the CEF is nonlinear, population regression is the best linear
+approximation to the CEF:
+\[
+    \argmin_{\mathbf{b}\in\mathbb R^{k+1}}\E[(Y-\mathbf{X}'\mathbf{b})^2]
+    =
+    \argmin_{\mathbf{b}\in\mathbb R^{k+1}}
+    \E[(m(\mathbf{X})-\mathbf{X}'\mathbf{b})^2].
+\]
+Equivalently, regressing $Y$ on $\mathbf{X}$ in the population gives the same
+coefficients as regressing $m(\mathbf{X})=\E(Y\mid \mathbf{X})$ on $\mathbf{X}$.
+In projection notation,
+\[
+    P_{\mathcal L_{\mathbf{X}}}(Y)
+    =P_{\mathcal L_{\mathbf{X}}}\!\left(P_{\mathcal H_{\mathbf{X}}}(Y)\right).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+Let $m(\mathbf{X})=\E(Y\mid \mathbf{X})$ and $\varepsilon=Y-m(\mathbf{X})$. Then
+\begin{align*}
+    \E[(Y-\mathbf{X}'\mathbf{b})^2]
+    &=\E\!\left[
+        \bigl(Y-m(\mathbf{X})+m(\mathbf{X})-\mathbf{X}'\mathbf{b}\bigr)^2
+      \right]\\
+    &=\E(\varepsilon^2)
+      +\E\!\left[2\varepsilon\bigl(m(\mathbf{X})-\mathbf{X}'\mathbf{b}\bigr)\right]
+      +\E\!\left[\bigl(m(\mathbf{X})-\mathbf{X}'\mathbf{b}\bigr)^2\right].
+\end{align*}
+The first term is independent of $\mathbf{b}$, and the second term is zero because
+$\E(\varepsilon\mid \mathbf{X})=0$. Hence this problem and the best linear predictor
+share the same solution:
+\[
+    \argmin_{\mathbf{b}\in\mathbb R^{k+1}}
+    \E\!\left[\bigl(m(\mathbf{X})-\mathbf{X}'\mathbf{b}\bigr)^2\right]
+    =
+    \argmin_{\mathbf{b}\in\mathbb R^{k+1}}
+    \E[(Y-\mathbf{X}'\mathbf{b})^2].
+\]
+\end{pfbox}
+
+\subsection{Population Projection Error}
+
+Define the population projection error by
+\begin{equation}
+\label{eq:regression-error}
+    e=Y-\mathbf{X}'\boldsymbol{\beta}.
+\end{equation}
+The normal equations imply
+\begin{equation}
+\label{eq:regression-error-moments}
+    \E(\mathbf{X}e)=\mathbf 0,
+\end{equation}
+which includes $\E(e)=0$ because the first component of $\mathbf{X}$ is the intercept.
+Thus the projection error is orthogonal to the regressors. These unconditional
+moment restrictions do not generally imply
+\[
+    \E(e\mid \mathbf{X})=0.
+\]
+
+To see the difference, decompose the projection error as
+\begin{align}
+\label{eq:error-decomposition}
+    e
+    &=Y-\mathbf{X}'\boldsymbol{\beta}\notag\\
+    &=\underbrace{Y-m(\mathbf{X})}_{\text{CEF error }\varepsilon}
+      +\underbrace{m(\mathbf{X})-\mathbf{X}'\boldsymbol{\beta}}_
+       {\text{linear approximation error}}.
+\end{align}
+The first component has conditional mean zero. The second component is a
+function of $\mathbf{X}$ and is generally nonzero when the CEF is nonlinear. Therefore
+\[
+    \E(e\mid \mathbf{X})=m(\mathbf{X})-\mathbf{X}'\boldsymbol{\beta}.
+\]
+It equals zero exactly when the population regression reproduces the CEF.
+
+\begin{remark}
+The distinction is important: population regression always gives
+$\E(\mathbf{X}e)\!=\!\mathbf 0$, but only a correctly specified linear CEF gives
+$\E(e\!\mid\!\mathbf{X})\!=\!0$. Orthogonality to the included regressors is weaker than a
+zero conditional mean.
+\end{remark}
+
+\begin{summarybox}
+\begin{enumerate}
+    \item The CEF $m(\mathbf{X})=\E(Y\mid \mathbf{X})$ is the best predictor of $Y$ among all
+    square-integrable functions of $\mathbf{X}$.
+    \item Population regression is the orthogonal projection of $Y$ onto
+    \[
+        \spn\{1,X_1,\ldots,X_k\},
+    \]
+    and is therefore the best linear predictor.
+    \item If the CEF is linear, it coincides with population regression.
+    \item If the CEF is nonlinear, population regression is its best linear
+    approximation.
+    \item The population projection error is orthogonal to the included
+    regressors, but it need not have conditional mean zero.
+\end{enumerate}
+\end{summarybox}
+

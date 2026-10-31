@@ -1,0 +1,720 @@
+\section{Ordinary Least Squares}
+
+\subsection{Least-Squares Algebra}
+
+For each observation $i=1,\ldots,n$, consider the linear regression model
+\[
+    y_i=\mathbf{x}_i'\boldsymbol{\beta}+\varepsilon_i,
+\]
+where $\mathbf{x}_i\in\mathbb R^k$. Stacking the $n$ equations gives
+\[
+    \mathbf{y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon},
+    \quad
+    \mathbf{y}=\begin{pmatrix}y_1\\ \vdots\\ y_n\end{pmatrix},
+    \quad
+    \mathbf{X}=\begin{pmatrix}
+        \text{---}\;\mathbf{x}_1'\;\text{---}\\
+        \vdots\\
+        \text{---}\;\mathbf{x}_n'\;\text{---}
+      \end{pmatrix},
+    \quad
+    \boldsymbol{\varepsilon}=\begin{pmatrix}\varepsilon_1\\ \vdots\\ \varepsilon_n\end{pmatrix}.
+\]
+The sample analogue of the population projection coefficient is
+\begin{equation}
+\label{eq:ols-estimator}
+    \widehat{\boldsymbol{\beta}}
+    =\left(\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\right)^{-1}
+      \left(\frac{1}{n}\sum_{i=1}^n \mathbf{x}_iy_i\right)
+    =(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y},
+\end{equation}
+provided $\mathbf{X}$ has full column rank.
+
+\begin{thmbox}
+The following are equivalent:
+\begin{enumerate}
+    \item $\mathbf{X}$ has full column rank;
+    \item $\mathbf{X}'\mathbf{X}$ is invertible.
+\end{enumerate}
+\end{thmbox}
+
+\begin{pfbox}
+WTS: $\Ker(\mathbf{X}'\mathbf{X})=\Ker(\mathbf{X})$.
+
+$(\supseteq)$ Take $\mathbf{v}\in\Ker(\mathbf{X})$. Then $\mathbf{X}\mathbf{v}=0$ implies $\mathbf{X}'\mathbf{X}\mathbf{v}=0$.
+
+$(\subseteq)$ Take $\mathbf{v}\in\Ker(\mathbf{X}'\mathbf{X})$. Then
+\[
+    \innerproduct{\mathbf{X}\mathbf{v}}{\mathbf{X}\mathbf{v}}=\mathbf{v}'\mathbf{X}'\mathbf{X}\mathbf{v}=0
+    \quad\Longrightarrow\quad \mathbf{X}\mathbf{v}=0
+    \quad\Longrightarrow\quad \mathbf{v}\in\Ker(\mathbf{X}).
+\]
+By rank--nullity,
+\[
+    k-\nullity(\mathbf{X}'\mathbf{X})=k-\nullity(\mathbf{X}).
+\]
+That is,
+\[
+    \rank(\mathbf{X}'\mathbf{X})=\rank(\mathbf{X}).
+\]
+Hence, $\mathbf{X}$ has full column rank $k$ if and only if $\mathbf{X}'\mathbf{X}$ is invertible.
+\end{pfbox}
+
+\begin{thmbox}
+Let $\mathbf{P}\in M_n(\mathbb R)$. If $\mathbf{P}$ is symmetric and idempotent, then $\mathbf{P}$ is
+the orthogonal projection onto $\Ima(\mathbf{P})$.
+\end{thmbox}
+
+\begin{pfbox}
+Regard $\mathbf{P}$ as a linear operator from $V$ to $V$. Suppose $\mathbf{P}'=\mathbf{P}$ and
+$\mathbf{P}^2=\mathbf{P}$. Let $E=\Ima(\mathbf{P})$. WTS: $\mathbf{P}=\mathbf{P}_E$.
+
+By construction,
+\[
+    \mathbf{P}_E\mathbf{v}\in E,
+    \quad
+    \mathbf{v}-\mathbf{P}_E\mathbf{v}\in E^\perp,
+    \quad
+    \forall \mathbf{v}\in V=E\oplus E^\perp. \tag{1}
+\]
+We show that $\mathbf{P}$ also satisfies (1). $\mathbf{P}\mathbf{v}\in E$ by definition. Take
+$\mathbf{z}\in E$, and let $\mathbf{z}=\mathbf{P}\mathbf{y}$ for some $\mathbf{y}\in V$.
+\[
+    \innerproduct{\mathbf{v}-\mathbf{P}\mathbf{v}}{\mathbf{z}}
+    =\innerproduct{\mathbf{v}-\mathbf{P}\mathbf{v}}{\mathbf{P}\mathbf{y}}
+    =\innerproduct{\mathbf{P}'(\mathbf{v}-\mathbf{P}\mathbf{v})}{\mathbf{y}}
+    =\innerproduct{\mathbf{P}\mathbf{v}-\mathbf{P}^2\mathbf{v}}{\mathbf{y}}=0,
+\]
+Thus $\mathbf{v}-\mathbf{P}\mathbf{v}\in E^\perp$. Lastly,
+\[
+    \mathbf{v}=\mathbf{P}_E\mathbf{v}+(\mathbf{v}-\mathbf{P}_E\mathbf{v})=\mathbf{P}\mathbf{v}+(\mathbf{v}-\mathbf{P}\mathbf{v}).
+\]
+By uniqueness of orthogonal decomposition, $\mathbf{P}_E\mathbf{v}=\mathbf{P}\mathbf{v}$ for all $\mathbf{v}\in V$.
+\end{pfbox}
+
+Define the fitted-value and residual-maker matrices by
+\begin{equation}
+\label{eq:projection-matrices}
+    \mathbf{P}_{\mathbf{X}}=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}',
+    \quad
+    \mathbf{M}_{\mathbf{X}}=\mathbf{I}_n-\mathbf{P}_{\mathbf{X}}.
+\end{equation}
+
+\Needspace{9\baselineskip}
+\begin{thmbox}
+Let $\mathbf{P}=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'$. Then $\mathbf{P}$ is the orthogonal projection onto
+$\Ima(\mathbf{X})$.
+\end{thmbox}
+
+\begin{pfbox}
+Let $E=\Ima(\mathbf{X})$. WTS: $\mathbf{P}=\mathbf{P}_E$.
+\[
+    \widehat{\mathbf{y}}=\mathbf{P}\mathbf{y}=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}=\mathbf{X}\widehat{\boldsymbol{\beta}}\in E,
+\]
+$\widehat{\boldsymbol{\varepsilon}}=\mathbf{y}-\widehat{\mathbf{y}}=\mathbf{y}-\mathbf{X}\widehat{\boldsymbol{\beta}}$. Let $\mathbf{z}\in E$, and let
+$\mathbf{z}=\mathbf{X}\mathbf{b}$ for some $\mathbf{b}\in\mathbb R^k$.
+By the normal equation $\mathbf{X}'\widehat{\boldsymbol{\varepsilon}}=0$,
+\[
+    \innerproduct{\mathbf{z}}{\widehat{\boldsymbol{\varepsilon}}}
+    =\mathbf{z}'\widehat{\boldsymbol{\varepsilon}}
+    =\mathbf{b}'\mathbf{X}'\widehat{\boldsymbol{\varepsilon}}=0.
+\]
+Thus $\widehat{\boldsymbol{\varepsilon}}\in E^\perp$.
+\[
+    \mathbf{y}=\mathbf{P}\mathbf{y}+(\mathbf{y}-\mathbf{P}\mathbf{y})=\mathbf{P}_E\mathbf{y}+(\mathbf{y}-\mathbf{P}_E\mathbf{y}).
+\]
+By uniqueness of orthogonal decomposition, $\mathbf{P}\mathbf{y}=\mathbf{P}_E\mathbf{y}$ for all
+$\mathbf{y}\in\mathbb R^n$.
+\end{pfbox}
+
+More generally, if $E$ is a subspace of a finite-dimensional inner product
+space with orthonormal basis $\mathbf{u}_1,\ldots,\mathbf{u}_r$, then its projection operator is
+\[
+    \mathbf{P}_E(\mathbf{y})=\sum_{j=1}^r\innerproduct{\mathbf{y}}{\mathbf{u}_j}\mathbf{u}_j=\mathbf{U}\mathbf{U}'\mathbf{y},
+    \quad \mathbf{U}=(\mathbf{u}_1,\ldots,\mathbf{u}_r).
+\]
+For sample regression, $E=\Ima(\mathbf{X})$ and the same projection is
+$\mathbf{P}_E(\mathbf{y})=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}$.
+
+\Needspace{15\baselineskip}
+\begin{thmbox}
+Define $\mathbf{M}=\mathbf{I}_n-\mathbf{P}$, where $\mathbf{P}=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'$. Then:
+\begin{enumerate}
+    \item $\mathbf{P}$ is symmetric and idempotent;
+    \item $\mathbf{M}$ is symmetric and idempotent;
+    \item $\mathbf{M}\mathbf{P}=\mathbf{P}\mathbf{M}=0$;
+    \item $\mathbf{M}\mathbf{X}=0$;
+    \item $\rank(\mathbf{P})=\rank(\mathbf{X})$;
+    \item $\Ima(\mathbf{P})=\Ima(\mathbf{X})$.
+\end{enumerate}
+\end{thmbox}
+
+\begin{pfbox}
+Statements 1, 2, and 3 are obvious. For statement 4,
+\[
+    \mathbf{M}\mathbf{X}=(\mathbf{I}_n-\mathbf{P})\mathbf{X}
+    =\mathbf{X}-\mathbf{P}\mathbf{X}=\mathbf{X}-\mathbf{X}=0.
+\]
+For statement 5,
+\begin{align*}
+    \tr(\mathbf{P})
+    &=\tr\!\left(\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\right)\\
+    &=\tr\!\left((\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{X}\right)
+      =\tr(\mathbf{I}_k)=k.
+\end{align*}
+Since $\mathbf{P}$ is idempotent, there exists $\mathbf{U}\in O(n)$ such that
+\[
+    \mathbf{U}'\mathbf{P}\mathbf{U}=\boldsymbol{\Sigma},
+    \quad
+    \boldsymbol{\Sigma}=\operatorname{diag}(1,\ldots,1,0,\ldots,0).
+\]
+Thus $\rank(\mathbf{P})=k$. On the other hand, $\mathbf{X}'\mathbf{X}$ is invertible if and only if
+$\rank(\mathbf{X})=k$.
+
+For statement 6: (i) $\rank(\mathbf{P})=\rank(\mathbf{X})$, and
+(ii) $\Ima(\mathbf{P})\subseteq\Ima(\mathbf{X})$. Indeed, take $\mathbf{z}\in\Ima(\mathbf{P})$. Then
+\[
+    \mathbf{z}=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}
+\]
+for some $\mathbf{y}$, so $\mathbf{z}\in\Ima(\mathbf{X})$. Therefore $\Ima(\mathbf{P})=\Ima(\mathbf{X})$.
+\end{pfbox}
+
+The fitted value and residual therefore satisfy
+\[
+    \mathbf{y}=\mathbf{P}_{\mathbf{X}}\mathbf{y}+(\mathbf{I}_n-\mathbf{P}_{\mathbf{X}})\mathbf{y}=\widehat{\mathbf{y}}+\widehat{\boldsymbol{\varepsilon}},
+    \quad
+    \widehat{\mathbf{y}}\in\Ima(\mathbf{X}),
+    \quad
+    \widehat{\boldsymbol{\varepsilon}}\in\Ima(\mathbf{X})^\perp.
+\]
+
+\begin{thmbox}[Frisch--Waugh--Lovell]
+Partition $\mathbf{X}=(\mathbf{X}_1,\mathbf{X}_2)$ and $\boldsymbol{\beta}=(\boldsymbol{\beta}_1',\boldsymbol{\beta}_2')'$. If the relevant
+cross-product matrices are nonsingular, then the OLS coefficient on $\mathbf{X}_2$ is
+\begin{equation}
+\label{eq:fwl}
+    \widehat{\boldsymbol{\beta}}_2=(\mathbf{X}_2'\mathbf{M}_1\mathbf{X}_2)^{-1}\mathbf{X}_2'\mathbf{M}_1\mathbf{y},
+    \quad
+    \mathbf{M}_1=\mathbf{I}_n-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'.
+\end{equation}
+Thus $\widehat{\boldsymbol{\beta}}_2$ is obtained by regressing the residual from $\mathbf{y}$ on
+$\mathbf{X}_1$ on the residuals from each column of $\mathbf{X}_2$ on $\mathbf{X}_1$.
+\end{thmbox}
+
+\begin{pfbox}
+The normal equation is
+\[
+    \mathbf{X}'(\mathbf{y}-\mathbf{X}\widehat{\boldsymbol{\beta}})=0
+    \quad\Longrightarrow\quad
+    \mathbf{X}'\mathbf{X}\widehat{\boldsymbol{\beta}}=\mathbf{X}'\mathbf{y}.
+\]
+Partitioning $\mathbf{X}=(\mathbf{X}_1,\mathbf{X}_2)$ gives
+\[
+    \begin{pmatrix}\mathbf{X}_1'\\\mathbf{X}_2'\end{pmatrix}
+    (\mathbf{X}_1,\mathbf{X}_2)
+    \begin{pmatrix}\widehat{\boldsymbol{\beta}}_1\\ \widehat{\boldsymbol{\beta}}_2\end{pmatrix}
+    =
+    \begin{pmatrix}\mathbf{X}_1'\\\mathbf{X}_2'\end{pmatrix}\mathbf{y}.
+\]
+Thus
+\[
+    \begin{cases}
+    \mathbf{X}_1'\mathbf{X}_1\widehat{\boldsymbol{\beta}}_1+\mathbf{X}_1'\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2=\mathbf{X}_1'\mathbf{y},\\
+    \mathbf{X}_2'\mathbf{X}_1\widehat{\boldsymbol{\beta}}_1+\mathbf{X}_2'\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2=\mathbf{X}_2'\mathbf{y}.
+    \end{cases}
+\]
+From the first equation,
+\[
+    \widehat{\boldsymbol{\beta}}_1
+    =(\mathbf{X}_1'\mathbf{X}_1)^{-1}
+      \left(\mathbf{X}_1'\mathbf{y}-\mathbf{X}_1'\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2\right)
+    =(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'(\mathbf{y}-\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2).
+\]
+Plugging this into the second equation gives
+\begin{align*}
+    &\mathbf{X}_2'\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'\mathbf{y}
+      -\mathbf{X}_2'\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2
+      +\mathbf{X}_2'\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2=\mathbf{X}_2'\mathbf{y},\\
+    &\mathbf{X}_2'\left[\mathbf{I}_n-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'\right]
+      \mathbf{X}_2\widehat{\boldsymbol{\beta}}_2
+      =\mathbf{X}_2'\left[\mathbf{I}_n-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'\right]\mathbf{y}.
+\end{align*}
+Define $\mathbf{M}_1=\mathbf{I}_n-\mathbf{X}_1(\mathbf{X}_1'\mathbf{X}_1)^{-1}\mathbf{X}_1'$, where $\mathbf{M}_1$ is idempotent. Then
+\[
+    \mathbf{X}_2'\mathbf{M}_1\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2=\mathbf{X}_2'\mathbf{M}_1\mathbf{y}.
+\]
+Let $\mathbf{M}_1\mathbf{X}_2=\mathbf{X}_2^*$, the residuals from regressing $\mathbf{X}_2$ on $\mathbf{X}_1$, and let
+$\mathbf{M}_1\mathbf{y}=\mathbf{y}^*$, the residuals from regressing $\mathbf{y}$ on $\mathbf{X}_1$. Hence
+\[
+    \widehat{\boldsymbol{\beta}}_2=(\mathbf{X}_2^{*'}\mathbf{X}_2^*)^{-1}\mathbf{X}_2^{*'}\mathbf{y}^*.
+\]
+By symmetry, we can obtain
+$\widehat{\boldsymbol{\beta}}_1=(\mathbf{X}_1^{*'}\mathbf{X}_1^*)^{-1}\mathbf{X}_1^{*'}\mathbf{y}^*$, where
+$\mathbf{X}_1^*=\mathbf{M}_2\mathbf{X}_1$ and $\mathbf{y}^*=\mathbf{M}_2\mathbf{y}$. Alternatively, we can regress
+$\mathbf{y}-\mathbf{X}_2\widehat{\boldsymbol{\beta}}_2$ on $\mathbf{X}_1$.
+\end{pfbox}
+
+As an important application, suppose $\mathbf{X}=(\boldsymbol{\iota}_n,\mathbf{X}_2)$, where
+$\boldsymbol{\iota}_n$ is the $n$-vector of ones. Then
+\[
+    \mathbf{M}_{\boldsymbol{\iota}}=\mathbf{I}_n-\frac{1}{n}\boldsymbol{\iota}_n\boldsymbol{\iota}_n',
+\]
+and the FWL theorem gives the familiar demeaned-regression formula
+\[
+    \widehat{\boldsymbol{\beta}}_2
+    =\left[\sum_{i=1}^n(\mathbf{x}_{2i}-\bar{\mathbf{x}}_2)(\mathbf{x}_{2i}-\bar{\mathbf{x}}_2)'\right]^{-1}
+      \left[\sum_{i=1}^n(\mathbf{x}_{2i}-\bar{\mathbf{x}}_2)(y_i-\bar y)\right].
+\]
+
+When the model contains an intercept, $\bar{\widehat{\mathbf{y}}}=\bar y$ and
+$\bar{\widehat{\boldsymbol{\varepsilon}}}=0$. Since
+$\mathbf{M}_{\boldsymbol{\iota}} \mathbf{y}=\mathbf{M}_{\boldsymbol{\iota}}\widehat{\mathbf{y}}+\mathbf{M}_{\boldsymbol{\iota}}\widehat{\boldsymbol{\varepsilon}}$ is an orthogonal
+decomposition,
+\[
+    \underbrace{\sum_{i=1}^n(y_i-\bar y)^2}_{\mathrm{TSS}}
+    =
+    \underbrace{\sum_{i=1}^n(\widehat y_i-\bar y)^2}_{\mathrm{ESS}}
+    +
+    \underbrace{\sum_{i=1}^n\widehat\varepsilon_i^2}_{\mathrm{RSS}}.
+\]
+Consequently,
+\begin{equation}
+\label{eq:r-squared}
+    R^2=\frac{\mathrm{ESS}}{\mathrm{TSS}}
+       =1-\frac{\mathrm{RSS}}{\mathrm{TSS}},
+    \quad 0\le R^2\le1.
+\end{equation}
+
+Without an intercept, the centered fitted values and residuals need not be
+orthogonal. In fact,
+\begin{align*}
+    \innerproduct{\mathbf{M}_{\boldsymbol{\iota}}\widehat{\mathbf{y}}}{\mathbf{M}_{\boldsymbol{\iota}}\widehat{\boldsymbol{\varepsilon}}}
+    &=-n\bar{\widehat{\mathbf{y}}}\,\bar{\widehat{\boldsymbol{\varepsilon}}},\\
+    \innerproduct{\mathbf{M}_{\boldsymbol{\iota}}\widehat{\boldsymbol{\varepsilon}}}{\mathbf{M}_{\boldsymbol{\iota}}\widehat{\boldsymbol{\varepsilon}}}
+    &=\widehat{\boldsymbol{\varepsilon}}'\widehat{\boldsymbol{\varepsilon}}
+      -n\bar{\widehat{\boldsymbol{\varepsilon}}}^{,2}.
+\end{align*}
+Hence
+\[
+    \mathrm{TSS}
+    =\mathrm{ESS}+\mathrm{RSS}
+     -2n\bar{\widehat{\mathbf{y}}}\,\bar{\widehat{\boldsymbol{\varepsilon}}}
+     -n\bar{\widehat{\boldsymbol{\varepsilon}}}^{,2}.
+\]
+If $R^2$ is still defined by equation~\eqref{eq:r-squared}, then $R^2\le1$
+because $\mathrm{RSS}\ge0$ and $\mathrm{TSS}>0$, but its lower bound is no
+longer zero.
+
+\Needspace{22\baselineskip}
+\subsection{Finite-Sample Properties}
+
+\begin{asnbox}
+For the finite-sample linear regression model, suppose:
+\begin{enumerate}
+    \item \textbf{Random sampling.} The observations
+    $\{(\mathbf{x}_i,y_i)\}_{i=1}^n$ are independently and identically distributed.
+    \item \textbf{Linearity in the parameters.} The outcome satisfies
+    $y_i=\mathbf{x}_i'\boldsymbol{\beta}+\varepsilon_i$.
+    \item \textbf{Exogeneity.} $\E(\varepsilon_i\mid \mathbf{x}_i)=0$ for every $i$;
+    equivalently, $\E(\boldsymbol{\varepsilon}\mid \mathbf{X})=0$.
+    \item \textbf{Invertibility.} $\mathbf{X}$ has full column rank, so $\mathbf{X}'\mathbf{X}$ is
+    invertible.
+    \item \textbf{Homoskedasticity.}
+    $\Var(\boldsymbol{\varepsilon}\mid \mathbf{X})=\sigma^2\mathbf{I}_n$.
+    \item \textbf{Normality.}
+    $\boldsymbol{\varepsilon}\mid \mathbf{X}\sim\mathcal N(0,\sigma^2\mathbf{I}_n)$.
+\end{enumerate}
+\end{asnbox}
+
+\begin{remark}
+\leavevmode\vspace{-\baselineskip}
+\begin{itemize}
+    \setlength{\topsep}{0pt}
+    \setlength{\partopsep}{0pt}
+    \setlength{\itemsep}{0.2\baselineskip}
+    \setlength{\parsep}{0pt}
+    \item Assumptions 2 and 3 give a linear CEF.
+    \item Assumption 4 is required to identify the projection coefficient
+    $\boldsymbol{\beta}$.
+    \item Assumption 6 allows us to conduct statistical inference.
+    \item The implicit assumptions are finite second moments:
+    $\E(Y^2)<\infty$ and $\E\norm{\mathbf{X}}^2<\infty$.
+\end{itemize}
+\end{remark}
+
+\begin{thmbox}[Unbiasedness]
+Under assumptions 1--4,
+\[
+    \E(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})=\boldsymbol{\beta}.
+\]
+\end{thmbox}
+
+\begin{thmbox}[Gauss--Markov]
+Under assumptions 1--5, OLS is the best linear unbiased estimator (BLUE) of
+$\boldsymbol{\beta}$. More precisely, if $\widetilde{\boldsymbol{\beta}}$ is any other estimator that is
+linear in $\mathbf{y}$ and conditionally unbiased, then
+\[
+    \Var(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})
+    -\Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})
+\]
+is positive semidefinite.
+\end{thmbox}
+
+\begin{pfbox}
+Let $\widetilde{\boldsymbol{\beta}}$ be another linear unbiased estimator. WTS:
+\[
+    \Var(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})\succeq
+    \Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X}).
+\]
+What is the form of $\widetilde{\boldsymbol{\beta}}$? Fix $\mathbf{X}\in M_{n\times k}(\mathbb R)$.
+Consider a linear map
+\[
+    T_{\mathbf{X}}:\mathbb R^n\longrightarrow\mathbb R^k,
+    \quad \mathbf{y}\longmapsto\widetilde{\boldsymbol{\beta}}.
+\]
+Let $\mathbf{A}'$ be a matrix representing $T_{\mathbf{X}}$. Then
+$\widetilde{\boldsymbol{\beta}}=\mathbf{A}'\mathbf{y}$, where $\mathbf{A}$ is a function of $\mathbf{X}$.
+Hence, if the CEF is linear,
+\[
+    \E(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})
+    =\mathbf{A}'\E(\mathbf{y}\mid \mathbf{X})
+    =\mathbf{A}'\mathbf{X}\boldsymbol{\beta}.
+\]
+Moreover,
+\[
+    \E(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})=\boldsymbol{\beta}
+    \quad\Longleftrightarrow\quad
+    \mathbf{A}'\mathbf{X}=\mathbf{I}_k,
+\]
+because $(\mathbf{A}'\mathbf{X}-\mathbf{I}_k)\boldsymbol{\beta}=0$ for every $\boldsymbol{\beta}\in\mathbb R^k$ implies
+$\mathbf{A}'\mathbf{X}=\mathbf{I}_k$. Also,
+\[
+    \Var(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})
+    =\Var(\mathbf{A}'\mathbf{y}\mid \mathbf{X})
+    =\mathbf{A}'\Var(\mathbf{y}\mid \mathbf{X})\mathbf{A}
+    =\sigma^2\mathbf{A}'\mathbf{A},
+\]
+whereas $\Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})=\sigma^2(\mathbf{X}'\mathbf{X})^{-1}$. Thus
+\begin{align*}
+    &\Var(\widetilde{\boldsymbol{\beta}}\mid \mathbf{X})-\Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})\\
+    &\quad
+    =\sigma^2\left[\mathbf{A}'\mathbf{A}-(\mathbf{X}'\mathbf{X})^{-1}\right].
+\end{align*}
+Let $L(\mathbf{A})=\mathbf{A}'\mathbf{X}$. Unbiasedness requires $L(\mathbf{A})=\mathbf{I}_k$. In particular, set
+\[
+    \mathbf{A}_0=\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1},
+    \quad L(\mathbf{A}_0)=\mathbf{I}_k.
+\]
+Then $L(\mathbf{A}-\mathbf{A}_0)=0$. Let $\mathbf{C}=\mathbf{A}-\mathbf{A}_0$. Hence $\mathbf{C}'\mathbf{X}=0$ and $\mathbf{X}'\mathbf{C}=0$. Finally,
+\begin{align*}
+    \mathbf{A}'\mathbf{A}-(\mathbf{X}'\mathbf{X})^{-1}
+    &=(\mathbf{C}+\mathbf{A}_0)'(\mathbf{C}+\mathbf{A}_0)-(\mathbf{X}'\mathbf{X})^{-1}\\
+    &=\mathbf{C}'\mathbf{C}+\mathbf{C}'\mathbf{A}_0+\mathbf{A}_0'\mathbf{C}+\mathbf{A}_0'\mathbf{A}_0-(\mathbf{X}'\mathbf{X})^{-1}\\
+    &=\mathbf{C}'\mathbf{C},
+\end{align*}
+which is positive semidefinite, so the proof is complete.
+\end{pfbox}
+
+\subsection{Large-Sample Properties}
+
+\begin{asnbox}
+For consistency of OLS, suppose:
+\begin{enumerate}
+    \item $\{(\mathbf{x}_i,y_i)\}_{i=1}^n$ are independently and identically
+    distributed;
+    \item $\mathbf{Q}_{xx}=\E(\mathbf{x}_i\mathbf{x}_i')$ is positive definite.
+\end{enumerate}
+\end{asnbox}
+
+\Needspace{11\baselineskip}
+\begin{remark}\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+    \setlength{\topsep}{0pt}
+    \setlength{\partopsep}{0pt}
+    \setlength{\itemsep}{0.4\baselineskip}
+    \setlength{\parsep}{0pt}
+    \item \textbf{Implicit assumptions.}
+    The relevant random variables have finite second moments:
+    $\E(Y^2)<\infty$ and $\E\norm{\mathbf{X}}^2<\infty$.
+
+    \item \textbf{Moment condition and endogeneity.}
+    Here $\boldsymbol{\beta}$ is the population-regression coefficient and
+    $\varepsilon_i=y_i-\mathbf{x}_i'\boldsymbol{\beta}$ is the projection error. Therefore
+    $\E(\mathbf{x}_i\varepsilon_i)=0$ follows from the population normal equations; it
+    is not an additional assumption and does not require a linear CEF.
+
+    To distinguish this statistical projection from a structural parameter,
+    suppose instead that
+    \[
+        y_i=\mathbf{x}_i'\boldsymbol{\theta}+u_i,
+    \]
+    where $\beta_0$ is the structural coefficient of interest. The population
+    projection coefficient is then
+    \[
+        \boldsymbol{\beta}
+        =\boldsymbol{\theta}+\mathbf{Q}_{xx}^{-1}\E(\mathbf{x}_iu_i).
+    \]
+    If $\E(\mathbf{x}_iu_i)\ne0$, then $\mathbf{x}_i$ is endogenous: OLS is still consistent
+    for the projection coefficient $\boldsymbol{\beta}$, but not for the structural
+    coefficient $\boldsymbol{\theta}$. Thus the projection moment condition does not solve
+    endogeneity; it changes the estimand. Moreover, this subsection concerns
+    consistency. Finite-sample conditional unbiasedness for $\beta_0$ uses the
+    stronger condition $\E(u\mid \mathbf{X})=0$.
+\end{enumerate}
+\end{remark}
+
+\begin{thmbox}[Consistency]
+Under these assumptions,
+\[
+    \widehat{\boldsymbol{\beta}}\cp\boldsymbol{\beta}.
+\]
+\end{thmbox}
+
+\begin{pfbox}
+We have
+\[
+    \widehat{\boldsymbol{\beta}}=\boldsymbol{\beta}+(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\varepsilon},
+\]
+so
+\[
+    \widehat{\boldsymbol{\beta}}-\boldsymbol{\beta}
+    =\left(\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\right)^{-1}
+      \left(\frac{1}{n}\sum_{i=1}^n \varepsilon_i\mathbf{x}_i\right).
+\]
+By WLLN,
+\[
+    \frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\cp\E(\mathbf{x}_i\mathbf{x}_i')=\mathbf{Q}_{xx},
+    \quad
+    \frac{1}{n}\sum_{i=1}^n \varepsilon_i\mathbf{x}_i
+    \cp\E(\mathbf{x}_i\varepsilon_i)=0.
+\]
+Hence $\widehat{\boldsymbol{\beta}}\cp\boldsymbol{\beta}$ as $n\to\infty$.
+\end{pfbox}
+
+\subsection{Estimation of the Error Variance}
+
+Under homoskedasticity,
+\[
+    \Var(\boldsymbol{\varepsilon}\mid \mathbf{X})=\sigma^2\mathbf{I}_n,
+    \quad
+    \sigma^2=\E(\varepsilon_i^2\mid \mathbf{X}).
+\]
+The moment estimator based on the unobserved errors would be
+$n^{-1}\sum_i\varepsilon_i^2$. Replacing the errors by the OLS residuals gives
+\[
+    \widehat\sigma_n^2
+    =\frac{1}{n}\sum_{i=1}^n\widehat\varepsilon_i^2
+    =\frac{1}{n}\widehat{\boldsymbol{\varepsilon}}'\widehat{\boldsymbol{\varepsilon}}.
+\]
+Since $\widehat{\boldsymbol{\varepsilon}}=\mathbf{M}_{\mathbf{X}}\boldsymbol{\varepsilon}$ and
+$\Var(\widehat{\boldsymbol{\varepsilon}}\mid \mathbf{X})=\sigma^2\mathbf{M}_{\mathbf{X}}$, its conditional expectation is
+\begin{align*}
+    \E(\widehat\sigma_n^2\mid \mathbf{X})
+    &=\frac{1}{n}\tr\!\left(\Var(\widehat{\boldsymbol{\varepsilon}}\mid \mathbf{X})\right)\\
+    &=\frac{\sigma^2}{n}\tr(\mathbf{M}_{\mathbf{X}})
+      =\sigma^2\frac{n-k}{n}.
+\end{align*}
+Thus the divisor $n$ produces downward finite-sample bias. The usual unbiased
+estimator is
+\begin{equation}
+\label{eq:unbiased-error-variance}
+    s^2=\frac{1}{n-k}\sum_{i=1}^n\widehat\varepsilon_i^2,
+    \quad
+    \E(s^2\mid \mathbf{X})=\sigma^2.
+\end{equation}
+
+There is another unbiased correction. Because the diagonal of
+$\Var(\widehat{\boldsymbol{\varepsilon}}\mid \mathbf{X})=\sigma^2\mathbf{M}_{\mathbf{X}}$ gives
+$\E(\widehat\varepsilon_i^2\mid \mathbf{X})=\sigma^2\mathbf{M}_{\mathbf{X},ii}$, one may define
+\[
+    \overline\sigma^2
+    =\frac{1}{n}\sum_{i=1}^n
+      \frac{\widehat\varepsilon_i^2}{\mathbf{M}_{\mathbf{X},ii}},
+    \quad
+    \E(\overline\sigma^2\mid \mathbf{X})=\sigma^2,
+\]
+whenever $\mathbf{M}_{\mathbf{X},ii}>0$ for every $i$.
+
+\subsection{Estimation of the Covariance Matrix}
+
+Under homoskedasticity,
+\[
+    \mathbf{V}_{\widehat{\boldsymbol{\beta}}}^0
+    \equiv\Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})
+    =\sigma^2(\mathbf{X}'\mathbf{X})^{-1}.
+\]
+Consider
+\[
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^0=s^2(\mathbf{X}'\mathbf{X})^{-1}.
+\]
+Since $\E(s^2\mid \mathbf{X})=\sigma^2$,
+\[
+    \E\!\left(\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^0\mid \mathbf{X}\right)
+    =\E(s^2\mid \mathbf{X})(\mathbf{X}'\mathbf{X})^{-1}
+    =\sigma^2(\mathbf{X}'\mathbf{X})^{-1}
+    =\mathbf{V}_{\widehat{\boldsymbol{\beta}}}^0.
+\]
+
+Under heteroskedasticity, separate the common part and the idiosyncratic part:
+\begin{equation}
+\label{eq:heteroskedastic-error-covariance}
+    \mathbf{D}
+    \equiv\E(\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}'\mid \mathbf{X})
+    =\operatorname{diag}(\sigma_1^2,\ldots,\sigma_n^2)
+    =\sigma^2\boldsymbol{\Omega}, \quad  \boldsymbol{\Omega}=\operatorname{diag}(\omega_1,\ldots,\omega_n).
+\end{equation}
+
+Therefore,
+\begin{equation}
+\label{eq:heteroskedastic-ols-covariance}
+    \mathbf{V}_{\widehat{\boldsymbol{\beta}}}
+    \equiv\Var(\widehat{\boldsymbol{\beta}}\mid \mathbf{X})
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \mathbf{X}'\mathbf{D}\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}
+    =\sigma^2(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega} \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}.
+\end{equation}
+
+Let $\widetilde{\mathbf{D}} =\operatorname{diag}(\varepsilon_1^2,\ldots,\varepsilon_n^2)$. 
+Note that $\E(\widetilde{\mathbf{D}}\mid \mathbf{X})=\mathbf{D}$, the ideal estimator is
+\[
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{ideal}}
+    =(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\widetilde{\mathbf{D}} \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\varepsilon_i^2\right)
+      (\mathbf{X}'\mathbf{X})^{-1}.
+\]
+It is conditionally unbiased, but $\varepsilon_i$ is not observable.
+
+Replacing $\varepsilon_i^2$ with $\widehat\varepsilon_i^2$ gives
+\begin{equation}
+\label{eq:hc0}
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\widehat\varepsilon_i^2\right)
+      (\mathbf{X}'\mathbf{X})^{-1}.
+\end{equation}
+
+Motivated by the homoskedastic calculation
+\[
+    \E(\widehat\sigma^2\mid \mathbf{X})
+    =\frac{n-k}{n}\sigma^2,
+    \quad
+    \E(s^2\mid \mathbf{X})=\sigma^2,
+    \quad
+    s^2=\frac{n}{n-k}\widehat\sigma^2,
+\]
+where
+$\widehat\sigma^2=n^{-1}\sum_{i=1}^n\widehat\varepsilon_i^2$,
+the degrees-of-freedom adjustment is
+\begin{equation}
+\label{eq:hc1}
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC1}}
+    =\frac{n}{n-k}\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}.
+\end{equation}
+
+\subsubsection*{Consistency}
+
+Write
+\[
+    \mathbf{Q}=\E(\mathbf{x}_i\mathbf{x}_i'),
+    \quad
+    \mathbf{Q}^*=\E(\mathbf{x}_i\omega_i \mathbf{x}_i').
+\]
+Then
+\begin{align*}
+    n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}
+    &=\left(\frac{\mathbf{X}'\mathbf{X}}{n}\right)^{-1}
+      \left(\frac{1}{n}\sum_{i=1}^n
+        \mathbf{x}_i\mathbf{x}_i'\widehat\varepsilon_i^2\right)
+      \left(\frac{\mathbf{X}'\mathbf{X}}{n}\right)^{-1}\\
+    &\cp
+      \bigl[\E(\mathbf{x}_i\mathbf{x}_i')\bigr]^{-1}
+      \E(\mathbf{x}_i\mathbf{x}_i'\varepsilon_i^2)
+      \bigl[\E(\mathbf{x}_i\mathbf{x}_i')\bigr]^{-1}\\
+    &=\sigma^2\mathbf{Q}^{-1}\mathbf{Q}^*\mathbf{Q}^{-1}
+      \equiv \mathbf{V}_{\boldsymbol{\beta}}.
+\end{align*}
+Also,
+\[
+    n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC1}}
+    =n\frac{n}{n-k}
+      \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}
+    \cp \mathbf{V}_{\boldsymbol{\beta}}.
+\]
+
+Informally,
+\[
+    \sqrt n(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+    \cd\mathcal N\!\left(0,
+      \sigma^2\mathbf{Q}^{-1}\mathbf{Q}^*\mathbf{Q}^{-1}\right),
+    \quad
+    \mathbf{V}_{\boldsymbol{\beta}}=\sigma^2\mathbf{Q}^{-1}\mathbf{Q}^*\mathbf{Q}^{-1}.
+\]
+Notice the distinction between the finite-sample covariance matrix
+$\mathbf{V}_{\widehat{\boldsymbol{\beta}}}$ in
+equation~\eqref{eq:heteroskedastic-ols-covariance} and the covariance matrix
+$\mathbf{V}_{\boldsymbol{\beta}}$ in the limiting distribution:
+\[
+    \mathbf{V}_{\widehat{\boldsymbol{\beta}}}\approx\frac{\mathbf{V}_{\boldsymbol{\beta}}}{n},
+    \quad
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}
+      \approx\frac{\mathbf{V}_{\boldsymbol{\beta}}}{n},
+    \quad
+    n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}\cp \mathbf{V}_{\boldsymbol{\beta}}.
+\]
+
+In particular, when
+$\Var(\boldsymbol{\varepsilon}\mid \mathbf{X})=\sigma^2\mathbf{I}_n$,
+\[
+    \E(\widehat{\boldsymbol{\varepsilon}}\widehat{\boldsymbol{\varepsilon}}'\mid \mathbf{X})
+    =\Var(\widehat{\boldsymbol{\varepsilon}}\mid \mathbf{X})
+    =\sigma^2\mathbf{M}_{\mathbf{X}},
+\]
+and hence
+\begin{align*}
+    \E\!\left(
+      \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}\mid \mathbf{X}
+    \right)
+    &=(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n
+        \mathbf{x}_i\mathbf{x}_i'\E(\widehat\varepsilon_i^2\mid \mathbf{X})
+      \right)
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &=(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\mathbf{M}_{\mathbf{X},ii}\sigma^2\right)
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &\preceq
+      (\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\sigma^2\right)
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &=\sigma^2(\mathbf{X}'\mathbf{X})^{-1}
+      =\mathbf{V}_{\widehat{\boldsymbol{\beta}}}^0.
+\end{align*}
+
+\begin{remark}
+Consider
+\[
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC2}}
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n
+        \mathbf{x}_i\mathbf{x}_i'\frac{\widehat\varepsilon_i^2}{\mathbf{M}_{\mathbf{X},ii}}\right)
+      (\mathbf{X}'\mathbf{X})^{-1}
+\]
+Under homoskedasticity,
+\begin{align*}
+    \E\!\left(
+      \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC2}}\mid \mathbf{X}
+    \right)
+    &=(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n
+        \mathbf{x}_i\mathbf{x}_i'\frac{1}{\mathbf{M}_{\mathbf{X},ii}}
+        \E(\widehat\varepsilon_i^2\mid \mathbf{X})\right)
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &=(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\sigma^2\right)
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &=\sigma^2(\mathbf{X}'\mathbf{X})^{-1}
+      =\mathbf{V}_{\widehat{\boldsymbol{\beta}}}^0.
+\end{align*}
+\end{remark}
+

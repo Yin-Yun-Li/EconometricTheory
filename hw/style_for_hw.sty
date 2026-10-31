@@ -1,0 +1,319 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{style_for_hw}
+
+% Geometry settings for A4 paper with 3cm margins
+\usepackage[a4paper,margin=3cm]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amsfonts} 
+\usepackage{amssymb}
+% Using unicode characters in math mode
+% \usepackage{unicode-math}
+% \setmathfont{Asana Math}
+
+\usepackage{palatino}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.88]{sourcecodepro}
+
+% Dataset and code variable names: a compact monospaced face that pairs well
+% with the Palatino body text.  \detokenize allows names containing underscores.
+\newcommand{\varname}[1]{\texttt{\detokenize{#1}}}
+
+% For using Chinese characters
+% \usepackage{xeCJK}
+% \XeTeXlinebreaklocale "zh"
+
+% Set monospaced font in the document
+%\setmonofont{Ubuntu Mono}
+
+% Set Chinese font
+%\setCJKmainfont{cwTeXMing}
+
+% Set line spacing
+\linespread{1.15}
+
+\usepackage{diagbox} 
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{mathtools}
+\usepackage{diffcoeff}
+
+% Set spacing between paragraphs
+\setlength{\parskip}{0ex plus0.5ex minus0.2ex}
+
+% Keep surrounding prose, displayed equations, and lists visually connected.
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{0.55\baselineskip plus 0.2\baselineskip minus 0.15\baselineskip}%
+  \setlength{\belowdisplayskip}{0.55\baselineskip plus 0.2\baselineskip minus 0.15\baselineskip}%
+  \setlength{\abovedisplayshortskip}{0.3\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}%
+  \setlength{\belowdisplayshortskip}{0.4\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}%
+}
+
+\usepackage{enumitem}
+\setlist{topsep=0.5\baselineskip,itemsep=0.35\baselineskip,
+  parsep=0pt,partopsep=0pt}
+
+% Import xcolor to flexibly use colors in LaTeX
+\usepackage{xcolor}
+\definecolor{greenblue}{RGB}{35, 100, 170}
+\definecolor{jordyblue}{RGB}{145, 196, 242}
+\definecolor{pictonblue}{RGB}{61, 165, 217}
+\definecolor{mountbattenpink}{RGB}{166, 128, 140}
+\definecolor{darkred}{RGB}{170, 38, 35}
+\definecolor{asparagus}{RGB}{107, 170, 117}
+\definecolor{gray75}{gray}{0.75}
+
+% Styles for links
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    urlcolor=blue,%
+    linkcolor=[rgb]{0.5,0.0,0.0},%
+    citecolor=[rgb]{0,0.2,0.445},%
+    filecolor=[rgb]{0,0,0.4},
+    anchorcolor=[rgb]={0.0,0.1,0.2}%
+}
+
+% For good-looking tables
+\usepackage{booktabs}
+
+% Styles for headings
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.6\baselineskip}
+\usepackage{threeparttable}
+% Styles for captions
+\usepackage{caption}
+\usepackage[font=normalsize]{subcaption}
+\captionsetup{format=plain, font=footnotesize, labelfont={sc,color=greenblue}, width=1\textwidth}
+
+% Citation
+% \usepackage[natbibapa]{apacite}
+
+
+%%%%%%%%%%%%%%%%%%%
+%% Font Settings %%
+%%%%%%%%%%%%%%%%%%%
+
+% Using unicode characters in math mode
+%\usepackage{unicode-math}
+
+% For using Chinese characters
+%\usepackage{xeCJK}
+%\XeTeXlinebreaklocale "zh"
+
+% Set monospaced font in the document
+%\setmonofont{Ubuntu Mono}
+
+% Set Chinese font
+%\setCJKmainfont{Noto Serif CJK KR}
+%\setCJKsansfont{Noto Sans CJK KR}
+%\usepackage{CJKutf8}
+
+% For theorem environment setting
+\usepackage{amsthm}
+\renewcommand\qedsymbol{\rule{2mm}{2mm}}
+
+% Theorems, definitions, exercises, and other environments defined
+% 這裡將標題字體改為單純的 \bfseries，就會呈現首字母大寫的 Palatino 粗體
+\newtheoremstyle{palatinostyle}{.5em}{.5em}{\itshape}{}{\bfseries}{.}{\newline}{\thmname{#1} \thmnumber{#2} \normalfont\textbf{\thmnote{(#3)}}}
+\theoremstyle{palatinostyle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{theoremplain}{Theorem}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{exercise}{Exercise}[section]
+\newtheorem{property}{Property}[section]
+\usepackage{multirow}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{palatinostyle}
+\newtheorem*{question}{Question}
+\newtheorem{example}{Example}[section]
+\newtheorem{proposition}{Proposition}
+\newtheorem*{corollary}{Corollary}
+\newtheorem*{lemma}{Lemma}
+\newtheorem*{answer}{Answer}
+\newtheorem*{summary}{Summary}
+\newtheorem{ans}{Answer}
+\newtheorem{exer}{Exercise}
+\setcounter{tocdepth}{2}
+\theoremstyle{remark}
+\newtheorem*{solution}{Solution}
+
+\newenvironment{rmk}[1][remark]{%
+  \begin{remark}[{#1}]$ $\par\nobreak\ignorespaces
+}{%
+  \end{remark}
+}
+
+\newenvironment{pf}[1][\proofname]{%
+  \begin{proof}[#1]$ $\par\nobreak\vspace{0.1\baselineskip}\ignorespaces
+}{%
+  \end{proof}
+}
+
+
+
+% Frequently used mathematical operators
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\nullity}{\operatorname{nullity}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ind}{\perp\!\!\!\perp}
+\newcommand{\iid}{\overset{\mathrm{i.i.d.}}{\sim}}
+\newcommand{\cp}{\xrightarrow{p}}
+\newcommand{\cas}{\xrightarrow{a.s.}}
+\newcommand{\cd}{\xrightarrow{d}}
+\newcommand{\clp}{\xrightarrow{L^p}}
+\newcommand{\plim}{\operatorname*{plim}}
+\newcommand{\argmax}{\operatorname*{argmax}}
+\newcommand{\argmin}{\operatorname*{argmin}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\ONB}{\operatorname{ONB}}
+
+
+% Brackets
+\newcommand{\bc}[1]{\left\lbrace #1 \right\rbrace} 
+\newcommand{\bp}[1]{\left( #1 \right)} 
+\newcommand{\bs}[1]{\left[ #1 \right]} 
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\of}[1]{{\left( #1 \right)}}
+\newcommand{\innerproduct}[2]{\left\langle #1, #2 \right\rangle}
+
+% Allowing display-style math breaks
+\allowdisplaybreaks
+
+% Code listing
+\usepackage{minted}
+\setminted{
+fontsize=\footnotesize,
+numbersep=5pt,
+linenos=true,
+autogobble,
+breaklines=true,
+breakanywhere=true,
+tabsize=2,
+baselinestretch=1,
+framesep=3mm}
+
+% Plotting in LaTeX
+\usepackage{tikz}
+\usepackage{tikz-cd} 
+\usetikzlibrary{shapes,decorations,arrows,calc,arrows.meta,fit,positioning,matrix}
+
+% Using color box in LaTeX
+\usepackage[many]{tcolorbox}
+
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+%\pagestyle{fancy}
+\fancyhf{}
+
+% Automatically place title at the left header and date at the right header
+\tcbset{
+    sharp corners,
+    colback = white,
+    before skip = 0.6em,
+    after skip = 0.6em
+}
+
+\newtcolorbox{mybox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  colback=greenblue!10!white,
+  %before skip=\baselineskip,
+  %after skip=\baselineskip,
+  sharp corners
+}
+
+\newtcolorbox{bbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{greenblue},
+  colback=greenblue!10!white,
+  %before skip=\baselineskip,
+  %after skip=\baselineskip,
+  sharp corners
+}
+
+\newtcolorbox{gbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{asparagus},
+  colback=asparagus!10!white,
+  sharp corners
+}
+
+\newtcolorbox{pbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{mountbattenpink},
+  colback=mountbattenpink!10!white,
+  sharp corners
+}
+
+\newtcolorbox{dbox}{
+  enhanced,
+  breakable,
+  left=2mm,
+  right=2mm,
+  boxrule=0pt,frame hidden,
+  borderline west={3pt}{0pt}{darkgray},
+  colback=darkgray!10!white,
+  sharp corners
+}
+
+% For written answers, calculations, and tables. Figures stay outside so
+% their captions and placement remain independent of the answer box.
+\newtcolorbox{ansbox}{
+  enhanced,
+  breakable,
+  boxrule=0pt,
+  frame hidden,
+  borderline west={3pt}{0pt}{pictonblue},
+  colback=pictonblue!5!white,
+  left=2mm,
+  right=2mm,
+  top=1mm,
+  bottom=1mm,
+  sharp corners
+}
+
+% A Markdown-like wrapper for source code.  Use \inputminted inside this box
+% so the typeset listing always stays in sync with the source file.
+\newtcolorbox{codebox}[1][R code]{
+  enhanced,
+  breakable,
+  boxrule=0pt,
+  frame hidden,
+  borderline west={3pt}{0pt}{greenblue},
+  colback=greenblue!4!white,
+  colbacktitle=greenblue!12!white,
+  coltitle=greenblue!65!black,
+  fonttitle=\bfseries\small,
+  title={#1},
+  left=2mm,
+  right=2mm,
+  top=1mm,
+  bottom=1mm,
+  sharp corners
+}
+
+\newenvironment{defbox}{\begin{bbox}\begin{definition}}{\end{definition}\end{bbox}}
+\newenvironment{thmbox}[1][]{\begin{gbox}\begin{theoremplain}[#1]}{\end{theoremplain}\end{gbox}}
+\newenvironment{quebox}{\begin{pbox}\begin{question}}{\end{question}\end{pbox}}
+\newenvironment{asnbox}{\begin{pbox}\begin{assumption}}{\end{assumption}\end{pbox}}
+\newenvironment{pfbox}[1][\proofname]{\begin{dbox}\begin{pf}[#1]}{\end{pf}\end{dbox}}

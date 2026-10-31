@@ -1,0 +1,841 @@
+\section{Instrumental Variables}
+
+\subsection{Two Motivations}
+\label{subsec:iv-two-motivations}
+
+\subsubsection*{Example 1: Simultaneous Equation}
+
+Suppose we have market data, how to estimate demand curve?
+
+Assume
+\begin{equation}
+\label{eq:iv-simultaneous-equations}
+\begin{cases}
+\log Q^D=\alpha+\beta\log P^D+\varepsilon^D,\\
+\log Q^S=\delta+\gamma\log P^S+\varepsilon^S.
+\end{cases}
+\end{equation}
+In equilibrium,
+\[
+\alpha+\beta\log P^D+\varepsilon^D
+=\delta+\gamma\log P^S+\varepsilon^S,
+\]
+\begin{equation}
+\label{eq:iv-equilibrium-price-without-shifter}
+\log P^D=\log P^S=\log P^*
+=\frac{\varepsilon^S-\varepsilon^D+\delta-\alpha}{\beta-\gamma}.
+\end{equation}
+
+A naive attempt is to regress market equilibrium quantity on price.
+
+Then $\beta$ cannot recover since $\log P^*\nind\varepsilon^D$.
+
+Now suppose we observe an exogenous supply shifter $Z$, we can identify $\beta$.
+
+To see this,
+\[
+\begin{cases}
+\log Q^D=\alpha+\beta\log P^D+\varepsilon^D,\\
+\log Q^S=\delta+\gamma\log P^S+\eta Z+\varepsilon^S.
+\end{cases}
+\]
+\begin{equation}
+\label{eq:iv-equilibrium-price-with-shifter}
+\log P^D=\log P^S=\log P^*
+=\frac{\varepsilon^S-\varepsilon^D+\delta-\alpha+\eta Z}
+{\beta-\gamma}.
+\end{equation}
+\begin{enumerate}
+\item $Z$ is correlated with $\log P^D$ $(\eta)$.
+\item $Z$ affects $\log Q^D$ only through the channel of $\log P^D$
+$(\beta\times\eta)$.
+\end{enumerate}
+
+$(2)/(1)$ gives $\beta$.
+
+\subsubsection*{Example 2: Causal Effect of Schooling on Wage}
+\phantomsection\label{ex:iv-schooling-wage}
+
+Suppose the structural model takes the form:
+\begin{equation}
+\label{eq:iv-schooling-structural-model}
+Y_i=\alpha+\beta D_i+\gamma A_i+\nu_i
+\equiv\alpha+\beta D_i+u_i,
+\quad
+\E[D_i\nu_i]=0.
+\end{equation}
+If we regress $Y$ on $D$ and $A$, $\beta$ is uncovered.
+In reality, $A$ is unobservable, we instead regress $Y$ on $D$.
+
+$\beta$ is biased and inconsistent since $\E[D_i u_i]\neq0$ in general,
+\[
+\beta
+=\frac{\Cov(Y_i,D_i)}{\Var(D_i)}
+=\frac{\Cov(\alpha+\beta D_i+u_i,D_i)}{\Var(D_i)}
+=\beta+\frac{\Cov(u_i,D_i)}{\Var(D_i)}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Stealth,
+  every node/.style={circle,draw,minimum size=8mm,inner sep=1pt}
+]
+\node (Z) at (0,0) {$Z$};
+\node (D) at (2,0) {$D$};
+\node (Y) at (4,0) {$Y$};
+\node (A) at (3,1.5) {$A$};
+\draw[->] (Z)--(D);
+\draw[->] (D)--(Y);
+\draw[->,dashed] (A)--(D);
+\draw[->,dashed] (A)--(Y);
+\end{tikzpicture}
+\end{center}
+
+\subsection{IV Estimator}
+
+Suppose we have an exogenous variable/instrument $Z_i$ satisfies the following
+conditions:
+\begin{asnbox}
+\label{asn:scalar-iv-validity}
+\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+\item \textup{(Relevance)} $\Cov(D_i,Z_i)\neq0$.
+\item \textup{(Exclusion)} $\Cov(u_i,Z_i)=0$.
+\end{enumerate}
+\end{asnbox}
+
+Then we have
+\begin{align}
+\label{eq:scalar-iv-identification}
+\beta_{IV}
+&=\frac{\Cov(Y_i,Z_i)/\Var(Z_i)}
+        {\Cov(D_i,Z_i)/\Var(Z_i)}
+=\frac{\Cov(\alpha+\beta D_i+u_i,Z_i)}{\Cov(D_i,Z_i)}\notag\\
+&=\beta\frac{\Cov(D_i,Z_i)}{\Cov(D_i,Z_i)}
++\frac{\Cov(u_i,Z_i)}{\Cov(D_i,Z_i)}
+=\beta.
+\end{align}
+
+Note that we can run the following regressions:
+\[
+\begin{cases}
+D_i=\pi_{10}+\pi_{11}Z_i+\xi_{1i}, & \text{(first stage)},\\
+Y_i=\pi_{20}+\pi_{21}Z_i+\xi_{2i}, & \text{(reduced form)},
+\end{cases}
+\]
+then
+\[
+\beta=\frac{\pi_{21}}{\pi_{11}}.
+\]
+
+Sample analog gives IV estimator of $\beta$
+\begin{equation}
+\label{eq:scalar-iv-sample-estimator}
+\widehat\beta_{IV}
+=\frac{\frac{1}{N}\sum_i(Y_i-\overline Y)(Z_i-\overline Z)}
+       {\frac{1}{N}\sum_i(D_i-\overline D)(Z_i-\overline Z)}.
+\end{equation}
+
+\begin{defbox}[General IV Estimator]
+\label{def:general-iv-estimator}
+Let $Y_i\in\mathbb R^1$, $\mathbf{X}_i\in\mathbb R^k$, $\mathbf{Z}_i\in\mathbb R^\ell$,
+$\varepsilon_i=Y_i-\mathbf{X}_i'\boldsymbol{\beta}$, $\boldsymbol{\beta}\in\mathbb R^k$.
+
+Suppose $\mathbf{Z}_i$ satisfies the following conditions:
+\begin{enumerate}
+\item \textup{(Relevance)}
+\label{item:general-iv-relevance}
+$\rank\!\left(\E[\mathbf{Z}_i\mathbf{X}_i']\right)=\ell$.
+\item \textup{(Exclusion)}
+\label{item:general-iv-exclusion}
+$\E[\mathbf{Z}_i\varepsilon_i]=0$.
+\end{enumerate}
+
+Then we can use the following moment condition to estimate $\boldsymbol{\beta}$:
+\begin{equation}
+\label{eq:general-iv-moment-condition}
+\E\!\left[\mathbf{Z}_i(Y_i-\mathbf{X}_i'\boldsymbol{\beta})\right]=0,
+\quad
+\E(\mathbf{Z}_iY_i)=\E(\mathbf{Z}_i\mathbf{X}_i')\boldsymbol{\beta},
+\end{equation}
+which is a system of $\ell$ equations in $k$ variables by exclusion assumption.
+
+By relevance assumption, if $\ell=k$, then
+\begin{equation}
+\label{eq:general-iv-population-estimator}
+\boldsymbol{\beta}_{IV}=\left(\E[\mathbf{Z}_i\mathbf{X}_i']\right)^{-1}\E[\mathbf{Z}_iY_i]
+\end{equation}
+which means $\boldsymbol{\beta}$ is just-identified.
+
+The sample analog gives
+\begin{equation}
+\label{eq:general-iv-sample-estimator}
+\widehat{\boldsymbol{\beta}}_{IV}
+=\left(\frac{1}{N}\sum_i \mathbf{Z}_i\mathbf{X}_i'\right)^{-1}
+ \left(\frac{1}{N}\sum_i \mathbf{Z}_iY_i\right)
+=(\mathbf{Z}'\mathbf{X})^{-1}(\mathbf{Z}'\mathbf{Y}).
+\end{equation}
+\end{defbox}
+
+\begin{asnbox}[Consistency of IV]
+\label{asn:iv-consistency}
+\leavevmode
+\end{asnbox}
+
+\begin{gbox}
+\begin{property}
+\label{prop:iv-consistency}
+IV estimator is not unbiased but consistent.
+\begin{align*}
+\widehat{\boldsymbol{\beta}}_{IV}
+&=(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'(\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon})\\
+&=\boldsymbol{\beta}+(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\boldsymbol{\varepsilon}.
+\end{align*}
+\begin{enumerate}
+\item In general,
+\[
+\E[\widehat{\boldsymbol{\beta}}_{IV}\mid \mathbf{Z},\mathbf{X}]
+=\boldsymbol{\beta}+(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\E(\boldsymbol{\varepsilon}\mid \mathbf{Z},\mathbf{X})
+\neq\boldsymbol{\beta}
+\]
+\item By WLLN,
+\[
+\widehat{\boldsymbol{\beta}}_{IV}-\boldsymbol{\beta}
+=(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\boldsymbol{\varepsilon}
+\xrightarrow{p}
+\left(\E[\mathbf{Z}_i\mathbf{X}_i']\right)^{-1}\E[\mathbf{Z}_i\varepsilon_i]
+=0.
+\]
+\end{enumerate}
+\end{property}
+\end{gbox}
+
+\begin{asnbox}[Asymptotic normality of IV]
+\label{asn:iv-asymptotic-normality}
+\leavevmode
+\end{asnbox}
+
+\begin{thmbox}
+\label{thm:iv-asymptotic-normality}
+\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+\item The asymptotic normality of $\widehat{\boldsymbol{\beta}}_{IV}$ follows.
+By CLT, WLLN and slustky, under homoskedasticity assumption,
+\begin{equation}
+\label{eq:iv-asymptotic-normality}
+\sqrt n(\widehat{\boldsymbol{\beta}}_{IV}-\boldsymbol{\beta})
+=\left(\frac{1}{n}\mathbf{Z}'\mathbf{X}\right)^{-1}
+ \left(\frac{1}{\sqrt n}\mathbf{Z}'\boldsymbol{\varepsilon}\right)
+\xrightarrow{d}
+\mathcal N\!\left(
+0,\sigma^2\mathbf{Q}_{zx}^{-1}\mathbf{Q}_{zz}(\mathbf{Q}_{zx}^{-1})'
+\right)
+\end{equation}
+
+\item Define
+\[
+\mathbf{V}_{\boldsymbol{\beta}_{IV}}
+=\sigma^2\mathbf{Q}_{zx}^{-1}\mathbf{Q}_{zz}\mathbf{Q}_{xz}^{-1}.
+\]
+\[
+\mathbf{V}_{\widehat{\boldsymbol{\beta}}_{IV}}\approx\frac{1}{n}\mathbf{V}_{\boldsymbol{\beta}_{IV}}.
+\]
+By WLLN,
+\begin{equation}
+\label{eq:iv-asymptotic-variance-estimator}
+\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}_{IV}}
+=\frac{1}{n}\widehat{\boldsymbol{\varepsilon}}'\widehat{\boldsymbol{\varepsilon}}
+ (\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\mathbf{Z}(\mathbf{X}'\mathbf{Z})^{-1},
+\quad
+n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}_{IV}}
+\xrightarrow{p}\mathbf{V}_{\boldsymbol{\beta}_{IV}}.
+\end{equation}
+\end{enumerate}
+\end{thmbox}
+
+\begin{remark}
+\leavevmode\vspace{-\baselineskip}
+\begin{enumerate}
+\item We omit subscript $i$ first. Suppose $Y=\mathbf{X}'\boldsymbol{\beta}+\varepsilon$.
+
+In the above definition, $\mathbf{Z}$ is all exogenous variables, instruments are only
+the subset of $\mathbf{Z}$. Partition $\mathbf{X}=[\mathbf{X}_1,\mathbf{X}_2],\, \E[\mathbf{X}_1\varepsilon]=0,
+\,\E[\mathbf{X}_2\varepsilon]\neq0$.
+
+Let $\mathbf{Z}=[\mathbf{Z}_1,\mathbf{Z}_2]$, where $\mathbf{X}_1=\mathbf{Z}_1$ are included exogenous variables,
+$\mathbf{Z}_2$ are excluded exogenous variables.
+Since $\mathbf{Z}_2$ only affect $Y$ through $\mathbf{X}_2$, the coefficient of $Y$ on $\mathbf{Z}_2$
+should be zero, and will not show up in $Y=\mathbf{X}'\boldsymbol{\beta}+\varepsilon$.
+
+We may write
+\[
+Y_i=\mathbf{Z}_1'\boldsymbol{\beta}_1+\mathbf{Y}_2'\boldsymbol{\beta}_2+\varepsilon,
+\]
+where $\mathbf{Z}_1=\mathbf{X}_1$ is exogenous variables, $\mathbf{Y}_2=\mathbf{X}_2$ endogenous,
+$\mathbf{Z}_2$ instrumental.
+
+\item In general, we can identify $\boldsymbol{\beta}$ if $\ell\geq k$.
+$\ell>k$ is called over-identified case.
+\end{enumerate}
+\end{remark}
+
+\begin{thmbox}[Wald Estimator]
+\label{def:wald-estimator}
+Suppose
+\[
+y_i=\alpha+\beta X_i+\varepsilon_i,
+\quad
+\E[X_i\varepsilon_i]\neq0.
+\]
+Let
+\begin{enumerate}
+\item
+\label{item:wald-binary-instrument}
+$Z_i\sim\operatorname{Bernoulli}(p)$,
+\item
+\label{item:wald-exclusion}
+$\E[Z_i\varepsilon_i]=0$.
+\end{enumerate}
+
+The wald estimator is:
+
+\begin{equation}
+\label{eq:wald-population-estimator}
+\beta^{\mathrm{Wald}}
+=\frac{\E[y_i\mid Z_i=1]-\E[y_i\mid Z_i=0]}
+       {\E[X_i\mid Z_i=1]-\E[X_i\mid Z_i=0]}.
+\end{equation}
+
+Sample analog gives
+\begin{equation}
+\label{eq:wald-sample-estimator}
+\widehat\beta^{\mathrm{Wald}}
+=\frac{
+\frac{1}{N_1}\sum_{\{i:Z_i=1\}}Y_i
+-\frac{1}{N_0}\sum_{\{i:Z_i=0\}}Y_i
+}{
+\frac{1}{N_1}\sum_{\{i:Z_i=1\}}X_i
+-\frac{1}{N_0}\sum_{\{i:Z_i=0\}}X_i
+}.
+\end{equation}
+\end{thmbox}
+
+\begin{pfbox}
+Suppose CEF is linear. Either condition
+\ref{item:wald-binary-instrument} or \ref{item:wald-exclusion} above can derive
+$\beta^{\mathrm{Wald}}$.
+
+We take \ref{item:wald-exclusion} as given.
+\[
+\E[y_i\mid Z_i]=\alpha+\beta\E[X_i\mid Z_i].
+\]
+\[
+\E[y_i\mid Z_i=1]=\alpha+\beta\E[X_i\mid Z_i=1],
+\]
+\[
+\E[y_i\mid Z_i=0]=\alpha+\beta\E[X_i\mid Z_i=0].
+\]
+Solve for $\beta$ and we are done.
+\end{pfbox}
+
+\begin{remark}
+Wald estimator only requires binary IV. Outcome and treatment variables are not necessarily binary.
+\end{remark}
+
+\subsection{2SLS Estimator}
+
+The reduced form can be derived by substituting first stage into the structural
+equation:
+\begin{align*}
+Y_i
+&=\alpha+\beta(\pi_{10}+\pi_{11}Z_i+\xi_{1i})+u_i\\
+&=(\alpha+\beta\pi_{10})+\beta\pi_{11}Z_i+(\beta\xi_{1i}+u_i)\\
+&=\pi_{20}+\pi_{21}Z_i+\xi_{2i}.
+\end{align*}
+We may also rearrange as
+\begin{equation}
+\label{eq:2sls-reduced-form-rearrangement}
+Y_i=\alpha+\beta(\pi_{10}+\pi_{11}Z_i)+\xi_{2i},
+\end{equation}
+where $\pi_{10}+\pi_{11}Z_i$ is the population fitted value.
+
+Note that
+\[
+\E[Z_i\xi_{2i}]
+=\E[Z_i(\beta\xi_{1i}+u_i)]
+=\beta\E[Z_i\xi_{1i}]+\E[Z_i u_i]
+=0.
+\]
+The first term is zero due to
+\hyperref[eq:population-matrix-normal-equation]{normal equation}, while the second one vanishes by
+\hyperref[asn:scalar-iv-validity]{exclusion assumption}.
+So we can uncover $\beta$ consistently by regressing $y_i$ on
+$\pi_{10}+\pi_{11}Z_i$.
+
+In practice, 2SLS goes as following:
+\begin{stepbox}
+\textbf{Step 1.} Run the first stage
+\[
+D_i=\pi_{10}+\pi_{11}Z_i+\xi_{1i},
+\]
+obtaining the first stage $\widehat D_i=\widehat\pi_{10}+\widehat\pi_{11}Z_i$.
+
+\textbf{Step 2.} Run the second stage
+\[
+Y_i=\alpha+\beta\widehat D_i+\xi_{2i},
+\]
+obtaining $\widehat\beta^{2SLS}$.
+\end{stepbox}
+
+\begin{thmbox}[General 2SLS Estimator]
+\label{def:general-2sls-estimator}
+Let $Y_i\in\mathbb R^1$, $\mathbf{X}_i\in\mathbb R^k$, $\mathbf{Z}_i\in\mathbb R^\ell$,
+$\varepsilon_i=Y_i-\mathbf{X}_i'\boldsymbol{\beta}$, $\boldsymbol{\beta}\in\mathbb R^k$.
+
+In general, $\ell\gg k$.
+
+Let $\widehat{\mathbf{X}}_{ij}$ be the fitted value of $\mathbf{X}_{ij}$ from the first stage
+regression of $\mathbf{X}_{ij}$ on $\mathbf{Z}_i$.
+
+So $\widehat{\mathbf{X}}_i'=(\widehat{\mathbf{X}}_{i1},\widehat{\mathbf{X}}_{i2},\ldots,\widehat{\mathbf{X}}_{ik})$
+is a function of $D_i$.
+
+Suppose the instruments are valid, the moment conditions give us
+\begin{equation}
+\label{eq:2sls-moment-condition}
+\E\!\left[\widehat{\mathbf{X}}_i(y_i-\mathbf{X}_i'\boldsymbol{\beta})\right]=0.
+\end{equation}
+Solving the system of equations,
+\begin{equation}
+\label{eq:2sls-population-estimator}
+\boldsymbol{\beta}^{2SLS}
+=\left(\E[\widehat{\mathbf{X}}_i\mathbf{X}_i']\right)^{-1}\E[\widehat{\mathbf{X}}_i y_i].
+\end{equation}
+
+Sample analog gives
+\begin{equation}
+\label{eq:2sls-sample-estimator}
+\widehat{\boldsymbol{\beta}}^{2SLS}
+=\left(\frac{1}{N}\sum_i\widehat{\mathbf{X}}_i\mathbf{X}_i'\right)^{-1}
+ \left(\frac{1}{N}\sum_i\widehat{\mathbf{X}}_i y_i\right)
+=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y}).
+\end{equation}
+
+In just-identified case $(\ell=k)$
+\begin{align*}
+\widehat{\boldsymbol{\beta}}^{2SLS}
+&=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y})\\
+&=\left[\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\right]^{-1}
+  \mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{y}\\
+&=(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\mathbf{Z}(\mathbf{X}'\mathbf{Z})^{-1}\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{y}\\
+&=(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\mathbf{y}\\
+&=\widehat{\boldsymbol{\beta}}^{IV}.
+\end{align*}
+\end{thmbox}
+
+Another way to interpret 2SLS as an IV estimator by choosing fitted value of the
+first stage as the instruments.
+\[
+\widehat{\mathbf{X}}=\mathbf{P}_{\mathbf{Z}}\mathbf{X},
+\quad
+\mathbf{Z}\in\mathbb R^{n\times\ell},
+\quad
+\mathbf{X}\in\mathbb R^{n\times k},
+\quad
+\ell\geq k.
+\]
+\begin{align*}
+\widehat{\boldsymbol{\beta}}_{IV,\widehat{\mathbf{X}}}
+&=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y})\\
+&=(\mathbf{X}'\mathbf{P}_{\mathbf{Z}}\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y})\\
+&=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y})
+=\widehat{\boldsymbol{\beta}}_{2SLS}.
+\end{align*}
+
+\begin{asnbox}[Consistency of 2SLS]
+\label{asn:2sls-consistency}
+Let $Y_i\in\mathbb R$, $\mathbf{X}\in\mathbb R^k$, $\mathbf{Z}\in\mathbb R^\ell$,
+$\ell\geq k$.
+\begin{enumerate}
+\item The variables $(Y_i,\mathbf{X}_i,\mathbf{Z}_i)$, $i=1,2,\ldots,n$, are i.i.d.
+\item $\E[Y_i^2]<\infty$.
+\item $\E\norm{\mathbf{X}}^2<\infty$.
+\item $\E\norm{\mathbf{Z}}^2<\infty$.
+\item $\E[\mathbf{Z}\mathbf{Z}']>0$.
+\item $\E[\mathbf{Z}\mathbf{X}']$ has full rank $k$.
+\end{enumerate}
+\end{asnbox}
+
+\begin{gbox}
+\begin{property}
+\label{prop:2sls-consistency}
+Under Assumption~\ref{asn:2sls-consistency},
+\begin{align*}
+\widehat{\boldsymbol{\beta}}_{2SLS}
+&=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}(\widehat{\mathbf{X}}'\mathbf{y})\\
+&=(\widehat{\mathbf{X}}'\mathbf{X})^{-1}\widehat{\mathbf{X}}'(\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon})\\
+&=\left(\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\right)^{-1}
+  \mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\boldsymbol{\beta}\\
+&\quad+
+  \left(\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\right)^{-1}
+  \mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\boldsymbol{\varepsilon}\\
+&=\boldsymbol{\beta}+
+  \left(\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\right)^{-1}
+  \mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\boldsymbol{\varepsilon}.
+\end{align*}
+\begin{enumerate}
+\item $\widehat{\boldsymbol{\beta}}_{2SLS}$ is not unbiased in general.
+\item By WLLN and CMT,
+\begin{align*}
+\widehat{\boldsymbol{\beta}}_{2SLS}-\boldsymbol{\beta}
+&=\left(\mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{X}\right)^{-1}
+  \mathbf{X}'\mathbf{Z}(\mathbf{Z}'\mathbf{Z})^{-1}\mathbf{Z}'\boldsymbol{\varepsilon}\\
+&=\left[
+ \left(\frac{1}{n}\mathbf{X}'\mathbf{Z}\right)
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{Z}\right)^{-1}
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{X}\right)
+ \right]^{-1}\\
+&\quad\times
+ \left(\frac{1}{n}\mathbf{X}'\mathbf{Z}\right)
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{Z}\right)^{-1}
+ \left(\frac{1}{n}\mathbf{Z}'\boldsymbol{\varepsilon}\right)\\
+&\xrightarrow{p}
+(\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx})^{-1}
+\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\E[\mathbf{Z}_i\varepsilon_i]
+=0,
+\end{align*}
+where
+\[
+\mathbf{Q}_{xz}=\E[\mathbf{X}\mathbf{Z}'],
+\quad
+\mathbf{Q}_{zz}=\E[\mathbf{Z}\mathbf{Z}'],
+\quad
+\mathbf{Q}_{zx}=\E[\mathbf{Z}\mathbf{X}'].
+\]
+\end{enumerate}
+\end{property}
+\end{gbox}
+
+\begin{asnbox}[Asymptotic normality of 2SLS]
+\label{asn:2sls-asymptotic-normality}
+In addition to Assumption~\ref{asn:2sls-consistency} regarding consistency:
+\begin{enumerate}
+\item $\E[|Y_i|^4]<\infty$.
+\item $\E\norm{\mathbf{X}}^4<\infty$.
+\item $\E\norm{\mathbf{Z}}^4<\infty$.
+\item $\boldsymbol{\Omega}=\E[\mathbf{Z}\mathbf{Z}'\varepsilon^2]>0$.
+\end{enumerate}
+\end{asnbox}
+
+\begin{thmbox}
+\label{thm:2sls-asymptotic-normality}
+Under Assumption~\ref{asn:2sls-asymptotic-normality},
+\begin{equation}
+\label{eq:2sls-asymptotic-normality}
+\scalebox{0.93}{\(\displaystyle
+\sqrt n(\widehat{\boldsymbol{\beta}}_{2SLS}-\boldsymbol{\beta})
+\xrightarrow{d}
+\mathcal N\!\left(
+0,
+(\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx})^{-1}
+\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\boldsymbol{\Omega} \mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx}
+\left((\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx})^{-1}\right)'
+\right).
+\)}
+\end{equation}
+\end{thmbox}
+
+\begin{pfbox}
+\begin{align*}
+\sqrt n(\widehat{\boldsymbol{\beta}}_{2SLS}-\boldsymbol{\beta})
+&=\left[
+ \left(\frac{1}{n}\mathbf{X}'\mathbf{Z}\right)
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{Z}\right)^{-1}
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{X}\right)
+ \right]^{-1}\\
+&\quad\times
+ \left(\frac{1}{n}\mathbf{X}'\mathbf{Z}\right)
+ \left(\frac{1}{n}\mathbf{Z}'\mathbf{Z}\right)^{-1}
+ \left(\frac{1}{\sqrt n}\mathbf{Z}'\boldsymbol{\varepsilon}\right)\\
+&\xrightarrow{d}
+(\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx})^{-1}
+\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathcal N(0,\boldsymbol{\Omega})
+=\mathcal N(0,\mathbf{V}_{\boldsymbol{\beta}}).
+\end{align*}
+\end{pfbox}
+
+Sample analog of $\mathbf{V}_{\boldsymbol{\beta}}$ is
+\begin{equation}
+\label{eq:2sls-asymptotic-variance-sample-analog}
+\widehat{\mathbf{V}}_{\boldsymbol{\beta}}
+=(\widehat{\mathbf{Q}}_{xz}\widehat{\mathbf{Q}}_{zz}^{-1}\widehat{\mathbf{Q}}_{zx})^{-1}
+ \widehat{\mathbf{Q}}_{xz}\widehat{\mathbf{Q}}_{zz}^{-1}\widehat{\boldsymbol{\Omega}}
+ \widehat{\mathbf{Q}}_{zz}^{-1}\widehat{\mathbf{Q}}_{zx}
+ \left(
+ \widehat{\mathbf{Q}}_{xz}\widehat{\mathbf{Q}}_{zz}^{-1}\widehat{\mathbf{Q}}_{zx}
+ \right)^{-1},
+\end{equation}
+\[
+\widehat{\mathbf{Q}}_{xz}=\frac{1}{n}\mathbf{X}'\mathbf{Z},
+\quad
+\widehat{\mathbf{Q}}_{zz}=\frac{1}{n}\mathbf{Z}'\mathbf{Z},
+\quad
+\widehat{\mathbf{Q}}_{zx}=\frac{1}{n}\mathbf{Z}'\mathbf{X},
+\quad
+\widehat{\boldsymbol{\Omega}}=\frac{1}{n}\sum_i \mathbf{Z}_i\mathbf{Z}_i'\widehat\varepsilon_i^2.
+\]
+
+\begin{thmbox}
+\label{thm:2sls-variance-consistency}
+Under Assumption~\ref{asn:2sls-consistency},
+\[
+\widehat{\mathbf{V}}_{\boldsymbol{\beta}}\xrightarrow{p}\mathbf{V}_{\boldsymbol{\beta}}.
+\]
+\end{thmbox}
+
+Recall
+\[
+\mathbf{V}_{\widehat{\boldsymbol{\beta}}}\approx\frac{1}{n}\mathbf{V}_{\boldsymbol{\beta}}.
+\]
+$\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}$ is the sample analog of $\mathbf{V}_{\widehat{\boldsymbol{\beta}}}$,
+\[
+n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}=\widehat{\mathbf{V}}_{\boldsymbol{\beta}}
+\xrightarrow{p}\mathbf{V}_{\boldsymbol{\beta}}.
+\]
+
+\begin{gbox}
+\begin{corollary}
+In homoskedasticity case,
+\[
+\mathbf{V}_{\boldsymbol{\beta}}^o
+=(\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\mathbf{Q}_{zx})^{-1}
+\mathbf{Q}_{xz}\mathbf{Q}_{zz}^{-1}\E(\varepsilon^2),
+\]
+\[
+n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^o
+=\widehat{\mathbf{V}}_{\boldsymbol{\beta}}^o
+\xrightarrow{p}\mathbf{V}_{\boldsymbol{\beta}}.
+\]
+\end{corollary}
+\end{gbox}
+
+\subsection{Control Function Estimator}
+
+Recall the structural equation and the reduced form in
+\hyperref[ex:iv-schooling-wage]{Example~2}.
+\begin{equation}
+\label{eq:control-function-structural-model}
+\begin{aligned}
+Y_i
+&=\alpha+\beta D_i+\gamma A_i+\nu_i
+\equiv\alpha+\beta D_i+u_i,
+\quad \E[D_i u_i]\neq0,\\
+D_i
+&=\pi_0+\pi_1Z_i+\xi_i.
+\end{aligned}
+\end{equation}
+where $\xi_i$ represents the part of $D_i$ cannot explain by $Z_i$.
+
+$Z_i$ is exogenous, $\xi_i$ captures all endogenous variation of $D_i$,
+including $A_i$. Hence, $\xi_i$ serves as a proxy for $A_i$, we can obtain $\beta$ via the
+following regression:
+\begin{equation}
+\label{eq:control-function-regression}
+Y_i=\alpha+\beta D_i+\tau\xi_i+\eta_i.
+\end{equation}
+
+We make two observations first:
+\begin{enumerate}
+\item
+\[
+u_i=\tau\xi_i+\eta_i,
+\quad
+\tau=\frac{\Cov(u_i,\xi_i)}{\Var(\xi_i)}.
+\]
+\begin{align*}
+\Cov(Z_i,\eta_i)
+&=\Cov(Z_i,u_i-\tau\xi_i)\\
+&=\Cov(Z_i,u_i)-\Cov(Z_i,\tau\xi_i)
+=0,
+\end{align*}
+where $\Cov(Z_i,u_i)=0$ by
+\hyperref[asn:scalar-iv-validity]{exclusion assumption},
+$\Cov(Z_i,\xi_i)=0$ by projection construction.
+
+\item
+\begin{align*}
+\Cov(D_i,\eta_i)
+&=\Cov(\pi_0+\pi_1Z_i+\xi_i,\eta_i)\\
+&=\pi_1\Cov(Z_i,\eta_i)+\Cov(\xi_i,\eta_i)
+=0,
+\end{align*}
+where $\Cov(\xi_i,\eta_i)=0$ by projection construction.
+\end{enumerate}
+
+We may derive control function approach estimator via FWL (population version).
+
+Let us demean first WLOG (so intercepts vanish later).
+
+\begin{enumerate}
+\item Regress $D_i$ on $\xi_i$ $(D_i=\delta\xi_i+w_i)$,
+\begin{align*}
+\delta
+&=\frac{\Cov(D_i,\xi_i)}{\Var(\xi_i)}\\
+&=\frac{\Cov(\pi_0+\pi_1Z_i+\xi_i,\xi_i)}{\Var(\xi_i)}\\
+&=\frac{\pi_1\Cov(Z_i,\xi_i)+\Var(\xi_i)}{\Var(\xi_i)}
+=1,
+\end{align*}
+where $\Cov(Z_i,\xi_i)=0$ by construction of the first-stage projection,
+\[
+w_i=D_i-\delta\xi_i
+=D_i-\xi_i
+=\pi_1Z_i
+=f(D_i\mid Z_i).
+\]
+
+\item Regress $Y_i$ on $f(D_i\mid Z_i)$.
+
+Recall that in double residual version, residuals obtaining from the projection
+of $Y_i$ on $\xi_i$ via
+\[
+Y_i=\theta\xi_i+e_i.
+\]
+By $\E[\xi_iw_i]=0$,
+\begin{align*}
+\beta_{CF}
+&=\frac{\Cov(Y_i-\theta\xi_i,f(D_i\mid Z_i))}
+        {\Var(f(D_i\mid Z_i))}\\
+&=\frac{\Cov(Y_i-\theta\xi_i,w_i)}
+        {\Var(f(D_i\mid Z_i))}\\
+&=\frac{\Cov(Y_i,w_i)}{\Var(f(D_i\mid Z_i))}
+\\
+&=\frac{\Cov(\beta D_i+u_i,\pi_1Z_i)}
+        {\Var(\pi_1Z_i)}.
+\end{align*}
+Substitute $D_i=\pi_1Z_i+\xi_i$,
+\begin{align*}
+\beta_{CF}
+&=\frac{\Cov(\beta\pi_1Z_i+\beta\xi_i+u_i,\pi_1Z_i)}
+        {\Var(\pi_1Z_i)}\\
+&=\frac{\beta\pi_1^2\Var(Z_i)
+        +\Cov(\beta\xi_i+u_i,\pi_1Z_i)}
+        {\pi_1^2\Var(Z_i)}
+=\beta,
+\end{align*}
+where $\Cov(\xi_i,Z_i)=0$ by the construction of the first stage projection,
+
+$\Cov(u_i,Z_i)=0$ by
+\hyperref[asn:scalar-iv-validity]{exclusion restriction}.
+\end{enumerate}
+
+\begin{stepbox}
+In practice, we obtain control function estimators as follows:
+\begin{enumerate}
+\item First stage: regress $D_i$ on $Z_i$ to obtain the residuals
+\[
+\widehat\xi_i=D_i-\widehat\pi_0-\widehat\pi_1Z_i.
+\]
+\item Second stage: regress $Y_i$ on $D_i$ and $\widehat\xi_i$, the OLS
+estimator gives the control function estimator of $\beta$.
+\end{enumerate}
+\end{stepbox}
+
+\begin{gbox}
+\begin{proposition}
+\label{prop:control-function-equals-2sls}
+Under linear models,
+\[
+\widehat{\boldsymbol{\beta}}_{CF}=\widehat{\boldsymbol{\beta}}_{2SLS}.
+\]
+\end{proposition}
+\end{gbox}
+
+\begin{pfbox}
+For the structural and reduced form equations are:
+\[
+\mathbf Y=\mathbf X_1'\boldsymbol{\beta}_1+\mathbf X_2'\boldsymbol{\beta}_2+\boldsymbol{\varepsilon},
+\]
+\[
+\mathbf X_2=\boldsymbol{\Pi}_1'\mathbf Z_1+\boldsymbol{\Pi}_2'\mathbf Z_2+\boldsymbol{\Psi},
+\quad
+\mathbf Z_1=\mathbf X_1.
+\]
+Consider the linear projection of $\boldsymbol{\varepsilon}$ on $\boldsymbol{\Psi}$
+\[
+\boldsymbol{\varepsilon}=\boldsymbol{\tau}'\boldsymbol{\Psi}+\boldsymbol{\eta},
+\]
+\[
+\boldsymbol{\tau}=(\E[\boldsymbol{\Psi}\boldsymbol{\Psi}'])^{-1}
+\E[\boldsymbol{\Psi}\boldsymbol{\varepsilon}],
+\quad
+\E[\boldsymbol{\Psi}\boldsymbol{\eta}]=0.
+\]
+Substitute this back into the structural equations.
+\[
+\mathbf Y=\mathbf X_1'\boldsymbol{\beta}_1+\mathbf X_2'\boldsymbol{\beta}_2
++\boldsymbol{\tau}'\boldsymbol{\Psi}+\boldsymbol{\eta},
+\]
+\[
+\E[\mathbf X_1\boldsymbol{\eta}]=0,
+\quad
+\E[\mathbf X_2\boldsymbol{\eta}]=0,
+\quad
+\E[\boldsymbol{\Psi}\boldsymbol{\eta}]=0.
+\]
+Following the estimation steps,
+\[
+\widehat{\boldsymbol{\Psi}}
+=\mathbf X_2-\widehat{\boldsymbol{\Pi}}_1'\mathbf Z_1-\widehat{\boldsymbol{\Pi}}_2'\mathbf Z_2,
+\quad
+\mathbf Y=\mathbf X\widehat{\boldsymbol{\beta}}
++\widehat{\boldsymbol{\Psi}}\widehat{\boldsymbol{\tau}}+\widehat{\boldsymbol{\eta}},
+\quad
+\mathbf X=(\mathbf X_1,\mathbf X_2).
+\]
+Note that
+\[
+\widehat{\boldsymbol{\Psi}}=(\mathbf I-\mathbf{P}_{\mathbf Z})\mathbf X_2.
+\]
+By FWL,
+\[
+\widehat{\boldsymbol{\beta}}_{CF}
+=(\widetilde{\mathbf X}'\widetilde{\mathbf X})^{-1}
+\widetilde{\mathbf X}'\mathbf y,
+\quad
+\widetilde{\mathbf X}=[\widetilde{\mathbf X}_1,\widetilde{\mathbf X}_2].
+\]
+\[
+\widetilde{\mathbf X}_1
+=\mathbf X_1-\widehat{\boldsymbol{\Psi}}
+ (\widehat{\boldsymbol{\Psi}}'\widehat{\boldsymbol{\Psi}})^{-1}
+ \widehat{\boldsymbol{\Psi}}'\mathbf X_1
+=0,
+\]
+since $\widehat{\boldsymbol{\Psi}}'\mathbf X_1=0\ \text{(uncorrelated)}$.
+On the other hand,
+\begin{align*}
+\widetilde{\mathbf X}_2
+&=\mathbf X_2-\widehat{\boldsymbol{\Psi}}
+ \left[\mathbf X_2'(\mathbf I-\mathbf{P}_{\mathbf Z})\mathbf X_2\right]^{-1}
+ \mathbf X_2'(\mathbf I-\mathbf{P}_{\mathbf Z})\mathbf X_2\\
+&=\mathbf X_2-\widehat{\boldsymbol{\Psi}}
+=\mathbf{P}_{\mathbf Z}\mathbf X_2.
+\end{align*}
+
+So
+\[
+\widetilde{\mathbf X}
+=[\mathbf X_1,\mathbf{P}_{\mathbf Z}\mathbf X_2]
+=\mathbf{P}_{\mathbf Z}\mathbf X.
+\]
+and
+\begin{equation}
+\label{eq:control-function-equals-2sls}
+\widehat{\boldsymbol{\beta}}_{CF}
+=\left[(\mathbf{P}_{\mathbf Z}\mathbf X)'\mathbf{P}_{\mathbf Z}\mathbf X\right]^{-1}
+ \mathbf{P}_{\mathbf Z}\mathbf X\mathbf y
+=(\mathbf X'\mathbf{P}_{\mathbf Z}\mathbf X)^{-1}\mathbf{P}_{\mathbf Z}\mathbf X\mathbf y
+=(\widehat{\mathbf X}'\mathbf X)^{-1}\widehat{\mathbf X}\mathbf y
+=\widehat{\boldsymbol{\beta}}_{2SLS}.
+\end{equation}
+\end{pfbox}

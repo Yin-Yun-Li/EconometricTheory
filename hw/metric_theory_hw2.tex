@@ -1,0 +1,1366 @@
+\documentclass[12pt]{article}
+\usepackage{style_for_hw}
+\usepackage{mathrsfs}
+
+\newcommand{\cgmreference}{%
+    \hyperlink{ref:cameron2011}{%
+        \textcolor{darkred}{Cameron, Gelbach, and Miller (2011)}}}
+
+\title{Econometric Theory (I) A\\[0.5em]\large Problem Set 2}
+\author{Yin-Yun Li}
+\date{\today}
+
+\begin{document}
+
+\setlength{\emergencystretch}{3em}
+
+\maketitle
+
+\section{Part I}
+
+Consider the following regression model estimated using grouped data:
+\begin{equation*}
+    y_{gi}=\alpha+\beta x_{gi}+\epsilon_{gi},
+    \qquad g=1,\ldots,G,\quad i=1,\ldots,n_g,
+\end{equation*}
+where $y_{gi}$ is the outcome for observation $i$ in group $g$, and $x_{gi}$
+is an observed regressor. Suppose that $\E[\epsilon_{gi}\mid x_{gi}]=0$, but
+that the errors may be correlated within each group.
+
+
+\begin{asnbox}
+For the clustered regression model
+\[
+    y_{ig}=\mathbf{x}_{ig}'\boldsymbol{\beta}+u_{ig},
+    \qquad i\text{th of }N\text{ ind.},\quad
+    g\text{th of }G\text{ clusters}.
+\]
+Following \cgmreference, suppose that:
+\begin{enumerate}[label=\arabic*.,ref=\theassumption.\arabic*]
+    \item $\E[u_{ig}\mid\mathbf{x}_{ig}]=0$.
+    \item\label{assump:cross-cluster-independence}
+          $\E[u_{ig}u_{jg'}\mid\mathbf{x}_{ig},\mathbf{x}_{jg'}]=0$
+          for all $g\neq g'$.
+\end{enumerate}
+\end{asnbox}
+
+\begin{enumerate}
+
+\item Explain why the conventional OLS standard errors are inconsistent when
+$\epsilon_{gi}$ are correlated within group $g$. Discuss how this intra-group
+correlation affects inference on $\beta$.
+
+\begin{ansbox}
+For simplicity, we focus on homoskedasticity case. 
+
+Intuitively,
+$\Var(\boldsymbol{\epsilon}\mid\mathbf{X})
+=\boldsymbol{\Sigma}_{g_1}\oplus\boldsymbol{\Sigma}_{g_2}\oplus\cdots
+\oplus\boldsymbol{\Sigma}_{g_n}$, while $\boldsymbol{\Sigma}_{g_i}$ may not
+be diagonal.
+Suppose
+$\sqrt{n}(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+\xrightarrow{d}\Normal(\mathbf{0},\mathbf{V}_{\boldsymbol{\beta}})$. We want to
+estimate $\mathbf{V}_{\widehat{\boldsymbol{\beta}}}$ using
+$\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}$, and wish
+$n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}
+\xrightarrow{p}\mathbf{V}_{\boldsymbol{\beta}}$ as $n\to\infty$.
+
+One conventional covariance estimator is
+$\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}
+=s^2(\mathbf{X}'\mathbf{X})^{-1}$, where
+$n\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}\approx
+\widehat{\sigma}^2\E(\mathbf{x}_i\mathbf{x}_i')^{-1}$ as $n\to\infty$.
+The underlying assumption of using
+$\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}$ is that
+none of off-diagonal entry can make contribution to $V_\beta$, i.e.,
+$\Var(\boldsymbol{\epsilon}\mid\mathbf{X})=\sigma^2\mathbf{I}$.
+In this case, the standard error is usually underestimated.
+Hence, we may falsely reject null-hypothesis due to larger $t$-statistics.
+
+I attempt to prove the above claim rigorously.
+\end{ansbox}
+
+\begin{thmbox}[Asymptotic distribution of one-way clustering]
+Under suitable conditions,
+\[
+    \sqrt{G}(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+    \xrightarrow{d}\Normal\!\left(
+        \mathbf{0},\mathbf{A}^{-1}\mathbf{B}\mathbf{A}^{-1}\right).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+\[
+\begin{aligned}
+    \widehat{\boldsymbol{\beta}}
+    &=\left(\sum_{g=1}^G\mathbf{X}_g'\mathbf{X}_g\right)^{-1}
+      \left(\sum_{g=1}^G\mathbf{X}_g'\mathbf{y}_g\right),\\
+    \widehat{\boldsymbol{\beta}}-\boldsymbol{\beta}
+    &=\left(\sum_{g=1}^G\mathbf{X}_g'\mathbf{X}_g\right)^{-1}
+      \left(\sum_{g=1}^G\mathbf{X}_g'\mathbf{u}_g\right),
+      \qquad \text{let }\mathbf{X}_g'\mathbf{u}_g=\mathbf{S}_g,\\
+    \sqrt{G}(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+    &=\left(\frac{1}{G}\sum_g\mathbf{X}_g'\mathbf{X}_g\right)^{-1}
+      \left(\frac{1}{\sqrt{G}}\sum_g\mathbf{S}_g\right).
+\end{aligned}
+\]
+Let
+$\mathbf{A}:=\lim_{G\to\infty}G^{-1}
+\sum_g\mathbf{X}_g'\mathbf{X}_g$ and
+$\mathbf{B}:=\lim_{G\to\infty}G^{-1/2}\sum_g\mathbf{S}_g$.
+
+Under suitable conditions,
+\[
+    \frac{1}{G}\sum_g\mathbf{X}_g'\mathbf{X}_g\xrightarrow{p}\mathbf{A},
+    \qquad \mathbf{A}\propto\mathbf{Q}_{xx}
+    =\lim_{N\to\infty}\frac{1}{N}\mathbf{X}'\mathbf{X},
+\]
+and
+\[
+    \frac{1}{\sqrt{G}}\sum_g\mathbf{S}_g
+    \xrightarrow{d}\Normal(\mathbf{0},\mathbf{B}).
+\]
+By CMT and Slutsky,
+\[
+    \sqrt{G}(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+    \xrightarrow{d}\Normal\!\left(
+        \mathbf{0},\mathbf{A}^{-1}\mathbf{B}\mathbf{A}^{-1}\right).
+\]
+\end{pfbox}
+
+We demonstrate the above theorem with simple case.
+\[
+    \sqrt{n}(\widehat{\beta}-\beta)
+    =\left(\frac{1}{n}\sum_{g,i}(x_{gi}-\bar{x})^2\right)^{-1}
+      \frac{1}{\sqrt{n}}\sum_{g,i}(x_{gi}-\bar{x})\epsilon_{gi}.
+\]
+Let $z_{gi}:=x_{gi}-\mu_x$ and
+$S_g:=\sum_{i=1}^{n_g}z_{gi}\epsilon_{gi}$.
+\[
+    \E(S_g)
+    =\sum_{i=1}^{n_g}\E(z_{gi}\epsilon_{gi})
+    =\sum_{i=1}^{n_g}\E\!\left[z_{gi}
+      \E(\epsilon_{gi}\mid x_{gi})\right]
+    =0.
+\]
+\[
+\begin{aligned}
+    \Var\!\left(\frac{1}{\sqrt{n}}\sum_gS_g\right)
+    &=\frac{1}{n}\sum_g\Var(S_g)
+      =\frac{1}{n}\sum_g\E(S_g^2)\\
+    &=\frac{1}{n}\sum_g\sum_i\E(z_{gi}^2\epsilon_{gi}^2)
+      +\frac{1}{n}\sum_g\sum_{i\neq j}
+       \E(z_{gi}\epsilon_{gi}z_{gj}\epsilon_{gj}).
+\end{aligned}
+\]
+The second equality holds by assumption
+(\ref{assump:cross-cluster-independence}).
+
+Note that
+\[
+    \frac{1}{n}\sum_{g,i}(x_{gi}-\bar{x})^2
+    =\frac{1}{n}\sum_{g,i}(x_{gi}-\mu)^2
+      +\sum_{g,i}(\mu-\bar{x})^2.
+\]
+$\therefore$
+$n^{-1}\sum_{g,i}(x_{gi}-\bar{x})^2\xrightarrow{p}q$ and
+$\bar{x}\xrightarrow{p}\mu$, and
+\[
+    \frac{1}{n}\sum_{g,i}(x_{gi}-\mu)^2\xrightarrow{p}q.
+\]
+\[
+\begin{aligned}
+    \E(z_{gi}^2\epsilon_{gi}^2)
+    &=\E\E(z_{gi}^2\epsilon_{gi}^2\mid x_{gi})
+      =\E\!\left[z_{gi}^2\E(\epsilon_{gi}^2\mid x_{gi})\right]\\
+    &=\sigma^2\E(z_{gi}^2)=\sigma^2q.
+\end{aligned}
+\]
+So
+\[
+\begin{aligned}
+    \Var\!\left(\frac{1}{\sqrt{n}}\sum_gS_g\right)
+    &=\frac{1}{n}\sum_g\sum_i\E(z_{gi}^2\epsilon_{gi}^2)
+      +\frac{1}{n}\sum_g\sum_{i\neq j}
+       \E(z_{gi}\epsilon_{gi}z_{gj}\epsilon_{gj})\\
+    &=\sigma^2q+W_n.
+\end{aligned}
+\]
+
+We observe the following two things:
+\begin{enumerate}[label=(\arabic*)]
+\item If $\{x_i,y_i\}\iid F(X,Y)$, $W_n=0$ for all $n$.
+\item If $\lim_{n\to\infty}W_n\to W$ for some $W\in(0,\infty)$, then
+\[
+    \sqrt{n}(\widehat{\beta}-\beta)
+    \xrightarrow{d}\Normal\!\left(0,\frac{\sigma^2}{q}
+    +\frac{W}{q^2}\right).
+\]
+\[
+\begin{aligned}
+    \frac{1}{\sqrt{n}}\sum_{g,i}(z_{gi}+\mu_x-\bar{x})\epsilon_{gi}
+    &=\frac{1}{\sqrt{n}}\sum_{g,i}z_{gi}\epsilon_{gi}
+      -(\bar{x}-\mu_x)\frac{1}{\sqrt{n}}\sum_{g,i}\epsilon_{gi},\\
+    \frac{1}{\sqrt{n}}\sum_{g,i}z_{gi}\epsilon_{gi}
+    &\xrightarrow{d}\Normal(0,\sigma^2q+W),\\
+    (\bar{x}-\mu_x)\frac{1}{\sqrt{n}}\sum_{g,i}\epsilon_{gi}
+    &\xrightarrow{p}0.
+\end{aligned}
+\]
+\[
+\begin{aligned}
+    \sqrt{n}(\widehat{\beta}-\beta)
+    &=\left(\frac{1}{n}\sum_{g,i}(x_{gi}-\bar{x})^2\right)^{-1}
+      \frac{1}{\sqrt{n}}\sum_{g,i}(x_{gi}-\bar{x})\epsilon_{gi}
+      \\
+    &\xrightarrow{d}\Normal\!\left(0,\frac{\sigma^2q+W}{q^2}\right).
+\end{aligned}
+\]
+\end{enumerate}
+
+Typically, individuals are highly correlated within the same unit, $W>0$.
+
+Using conventional standard error $\sigma/\sqrt{q}$ underestimate the
+intra-group correlation and hence larger $t$-statistic.
+
+
+\item Show that the cluster-robust variance estimator can be expressed as:
+\[
+    \widehat{\mathbf{V}}_{\mathrm{cluster}}
+      (\widehat{\boldsymbol{\beta}})
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{g=1}^G \mathbf{X}_g'\widehat{\mathbf{u}}_g
+      \widehat{\mathbf{u}}_g'\mathbf{X}_g\right)
+      (\mathbf{X}'\mathbf{X})^{-1},
+\]
+where $\mathbf{X}_g$ and $\widehat{\mathbf{u}}_g$ denote the submatrix of
+regressors and residuals for group $g$. Compare this expression with the
+heteroskedasticity-robust (White) variance estimator and explain the key
+difference.
+
+\begin{pf}
+\[
+\begin{aligned}
+    \widehat{\boldsymbol{\beta}}
+    &=(\mathbf{X}'\mathbf{X})^{-1}(\mathbf{X}'\mathbf{y})\\
+    &=\left(\sum_{g=1}^G\sum_{i=1}^{n_g}
+        \mathbf{x}_{ig}\mathbf{x}_{ig}'\right)^{-1}
+      \left(\sum_{g=1}^G\sum_{i=1}^{n_g}\mathbf{x}_{ig}y_{ig}\right)\\
+    &=\left(\sum_{g=1}^G \mathbf{X}_g'\mathbf{X}_g\right)^{-1}
+      \left(\sum_{g=1}^G \mathbf{X}_g'\mathbf{y}_g\right).
+\end{aligned}
+\]
+\[
+    \widehat{\boldsymbol{\beta}}-\boldsymbol{\beta}
+    =(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\epsilon}
+    =\left(\sum_{g=1}^G\mathbf{X}_g'\mathbf{X}_g\right)^{-1}
+      \sum_{g=1}^G\mathbf{X}_g'\boldsymbol{\epsilon}_g,
+    \qquad \text{let }\mathbf{X}_g'\boldsymbol{\epsilon}_g=\mathbf{S}_g.
+\]
+\[
+    \Var(\widehat{\boldsymbol{\beta}}-\boldsymbol{\beta})
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \Var\!\left(\sum_g\mathbf{S}_g\right)
+      (\mathbf{X}'\mathbf{X})^{-1},
+\]
+\[
+    \Var\!\left(\sum_g\mathbf{S}_g\right)
+    =\sum_g\Var(\mathbf{S}_g)
+    =\sum_g\E(\mathbf{X}_g'\boldsymbol{\epsilon}_g
+      \boldsymbol{\epsilon}_g'\mathbf{X}_g).
+\]
+\[
+    \mathbf{V}_{\mathrm{cluster}}(\widehat{\boldsymbol{\beta}})
+    =(\mathbf{X}'\mathbf{X})^{-1}\sum_{g=1}^G
+      \E(\mathbf{X}_g'\boldsymbol{\epsilon}_g\boldsymbol{\epsilon}_g'
+      \mathbf{X}_g)(\mathbf{X}'\mathbf{X})^{-1}.
+\]
+Regress $\mathbf{y}$ on $\mathbf{1},\mathbf{X}$, compute
+$\widehat{\mathbf{u}}_g=\mathbf{y}_g
+-\mathbf{X}_g\widehat{\boldsymbol{\beta}}$, and plug into
+$\mathbf{V}_{\mathrm{cluster}}(\widehat{\boldsymbol{\beta}})$:
+\[
+    \widehat{\mathbf{V}}_{\mathrm{cluster}}
+      (\widehat{\boldsymbol{\beta}})
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(\sum_{g=1}^G \mathbf{X}_g'\widehat{\mathbf{u}}_g
+      \widehat{\mathbf{u}}_g'\mathbf{X}_g\right)
+      (\mathbf{X}'\mathbf{X})^{-1}
+    \qquad\text{(Arellano's estimator)}.
+\]
+$\widehat{\mathbf{V}}_{\mathrm{cluster}}
+(\widehat{\boldsymbol{\beta}})$ is consistent since
+\[
+    G\widehat{\mathbf{V}}_{\mathrm{cluster}}
+      (\widehat{\boldsymbol{\beta}})
+    \longrightarrow \mathbf{V}_{\boldsymbol{\beta}}
+    =\mathbf{A}^{-1}\mathbf{B}\mathbf{A}^{-1},
+\]
+and
+\[
+    \frac{1}{G}\sum_{g=1}^G
+      \mathbf{X}_g'\widehat{\mathbf{u}}_g
+      \widehat{\mathbf{u}}_g'\mathbf{X}_g
+    \xrightarrow{p}
+    \frac{1}{G}\sum_{g=1}^G\E(\mathbf{X}_g'\boldsymbol{\epsilon}_g
+      \boldsymbol{\epsilon}_g'\mathbf{X}_g).
+\]
+
+Under heteroskedasticity assumption w/o clustering,
+\[
+    \mathbf{V}_{\widehat{\boldsymbol{\beta}}}
+    =(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega}
+      \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1},
+\]
+and the White estimator is
+\[
+\begin{aligned}
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{HC0}
+    &=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'
+      \widehat{\boldsymbol{\epsilon}}\widehat{\boldsymbol{\epsilon}}'
+      \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\\
+    &=(\mathbf{X}'\mathbf{X})^{-1}\sum_{i=1}^n
+      \mathbf{x}_i\mathbf{x}_i'\widehat{\epsilon}_i^2
+      (\mathbf{X}'\mathbf{X})^{-1}.
+\end{aligned}
+\]
+The key difference is that
+$\widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{HC0}$ requires i.i.d.
+sampling, so the estimator is calculated based on individual level, while
+$\widehat{\mathbf{V}}_{\mathrm{cluster}}
+(\widehat{\boldsymbol{\beta}})$ is estimated at the unit/group level.
+
+Let
+\[
+    \widehat{\mathbf{B}}=\sum_g\mathbf{X}_g'\widehat{\mathbf{u}}_g
+      \widehat{\mathbf{u}}_g'\mathbf{X}_g,
+    \qquad
+    \mathbf{X}=\begin{pmatrix}
+      \mathbf{X}_1\\\mathbf{X}_2\\\vdots\\\mathbf{X}_G
+    \end{pmatrix}.
+\]
+Define a group indicator $\mathbf{S}^G\in M_N(\mathbb{R})$, where
+\[
+    \mathbf{S}_{ij}^G=
+    \begin{cases}
+        1,&\text{ind. }i\text{ and }j\text{ are in the same group},\\
+        0,&\text{otherwise}.
+    \end{cases}
+\]
+For example, $i=1,2$ belongs to group 1 and $i=3,4$ belongs to group 2:
+\[
+    \mathbf{S}^G=\begin{pmatrix}\mathbf{J}_2&\mathbf{0}\\
+      \mathbf{0}&\mathbf{J}_2\end{pmatrix},
+    \qquad
+    \mathbf{J}_2:=\begin{pmatrix}1&1\\1&1\end{pmatrix}.
+\]
+Here, $\mathbf{J}_2$ denotes the $2\times2$ matrix whose entries are all one.
+Define an operator $.*$ such that
+\[
+    (\widehat{\mathbf{u}}\widehat{\mathbf{u}}').*\mathbf{S}^G
+    =\begin{pmatrix}
+        \widehat{u}_1^2&\widehat{u}_1\widehat{u}_2&0&0\\
+        \widehat{u}_2\widehat{u}_1&\widehat{u}_2^2&0&0\\
+        0&0&\widehat{u}_3^2&\widehat{u}_3\widehat{u}_4\\
+        0&0&\widehat{u}_4\widehat{u}_3&\widehat{u}_4^2
+      \end{pmatrix}.
+\]
+\begin{equation*}
+\begin{aligned}
+    \widehat{\mathbf{B}}
+    &=\sum_g\mathbf{X}_g'\widehat{\mathbf{u}}_g
+      \widehat{\mathbf{u}}_g'\mathbf{X}_g\\
+    &=(\mathbf{X}_1'\ \mathbf{X}_2'\ \cdots\ \mathbf{X}_G')
+      \begin{pmatrix}
+          \widehat{\mathbf{u}}_1\widehat{\mathbf{u}}_1'\mathbf{X}_1\\
+          \widehat{\mathbf{u}}_2\widehat{\mathbf{u}}_2'\mathbf{X}_2\\
+          \vdots\\
+          \widehat{\mathbf{u}}_G\widehat{\mathbf{u}}_G'\mathbf{X}_G
+      \end{pmatrix}\\
+    &=\mathbf{X}'\bigl((\widehat{\mathbf{u}}\widehat{\mathbf{u}}')
+      .*\mathbf{S}^G\bigr)\mathbf{X}.
+\end{aligned}
+\tag{1}
+\label{eq:I2-indicator-representation}
+\end{equation*}
+In the White estimator, $\mathbf{S}^G=\mathbf{I}_N$, i.e., one individual,
+one group.
+\end{pf}
+
+\item Suppose now that observations are grouped by both \emph{region} and
+\emph{year}, and correlation may exist within either dimension. How would you
+modify the variance estimator to allow for such dependence? Provide the formula
+for the two-way clustered variance estimator. [Hint: you can find relevant
+discussions at the reference Cameron, A. Colin, and Douglas L. Miller. ``A
+practitioner's guide to cluster-robust inference.'' \emph{Journal of Human
+Resources} 50, no. 2 (2015): 317--372.]
+
+\begin{pf}
+For two-way cluster, the idea is similar to one-way cluster.
+
+Consider
+\[
+    y_{igh}=\mathbf{x}_{igh}'\boldsymbol{\beta}+u_{igh},
+    \qquad g\in\{1,2,\ldots,G\},\quad h\in\{1,2,\ldots,H\}.
+\]
+Assumption:
+\[
+    \E(u_{igh}u_{ig'h'}\mid\mathbf{x}_{igh},\mathbf{x}_{ig'h'})=0
+    \qquad\text{for all }g\neq g',\ h\neq h'.
+\]
+Follow the construction in equation~\eqref{eq:I2-indicator-representation}:
+\[
+    \widehat{\mathbf{B}}
+    =\mathbf{X}'\bigl((\widehat{\mathbf{u}}\widehat{\mathbf{u}}')
+      .*\mathbf{S}^{GH}\bigr)\mathbf{X}.
+\]
+Note that
+\[
+    \mathbf{S}^{GH}=\mathbf{S}^G+\mathbf{S}^H-\mathbf{S}^{G\cap H}
+    \qquad(\text{ind. }i\text{ and }j\text{ share any cluster}).
+\]
+\begin{equation*}
+\begin{aligned}
+    \widehat{\mathbf{B}}
+    &=\mathbf{X}'\bigl((\widehat{\mathbf{u}}\widehat{\mathbf{u}}')
+      .*\mathbf{S}^G\bigr)\mathbf{X}
+      +\mathbf{X}'\bigl((\widehat{\mathbf{u}}\widehat{\mathbf{u}}')
+      .*\mathbf{S}^H\bigr)\mathbf{X}\\
+    &\quad
+      -\mathbf{X}'\bigl((\widehat{\mathbf{u}}\widehat{\mathbf{u}}')
+      .*\mathbf{S}^{G\cap H}\bigr)\mathbf{X}.
+\end{aligned}
+\tag{2}
+\label{eq:I3-two-way-meat}
+\end{equation*}
+Substitute (2) into
+$\widehat{\mathbf{V}}(\widehat{\boldsymbol{\beta}})
+=(\mathbf{X}'\mathbf{X})^{-1}\widehat{\mathbf{B}}
+(\mathbf{X}'\mathbf{X})^{-1}$:
+\[
+    \widehat{\mathbf{V}}(\widehat{\boldsymbol{\beta}})
+    =\widehat{\mathbf{V}}_{\mathrm{cluster}}^G
+      (\widehat{\boldsymbol{\beta}})
+     +\widehat{\mathbf{V}}_{\mathrm{cluster}}^H
+      (\widehat{\boldsymbol{\beta}})
+     -\widehat{\mathbf{V}}_{\mathrm{cluster}}^{G\cap H}
+      (\widehat{\boldsymbol{\beta}}).
+\]
+
+Step 1. Regress $\mathbf{y}$ on $\mathbf{X}$.
+
+Step 2. Clustering on $G$, clustering on $H$, clustering on $G\cap H$;
+compute corresponding variance matrix estimator, obtaining
+$\widehat{\mathbf{V}}(\widehat{\boldsymbol{\beta}})$.
+\end{pf}
+
+\end{enumerate}
+
+\section{Part II}
+
+Consider the OLS and GLS estimators
+\[
+    \widehat{\boldsymbol{\beta}}_{ols}
+      =(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{Y},
+    \qquad
+    \widehat{\boldsymbol{\beta}}_{gls}
+      =(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+       \mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{Y}.
+\]
+
+\begin{enumerate}
+
+\item Show The OLS estimator is less efficient than the GLS estimator, i.e.,
+\[
+\begin{aligned}
+    \Var(\widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+    -\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})
+    &=\sigma^2(\mathbf{X}'\mathbf{X})^{-1}
+      (\mathbf{X}'\boldsymbol{\Omega}\mathbf{X})
+      (\mathbf{X}'\mathbf{X})^{-1}\\
+    &\quad-\sigma^2
+      (\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+\end{aligned}
+\]
+is positive-definite.
+
+\begin{pf}
+Suppose the linear regression model
+$\mathbf{y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\epsilon}$,
+$\mathbf{X}\in\mathbb{R}^{n\times k}$,
+$\E(\boldsymbol{\epsilon}\mid\mathbf{X})=\mathbf{0}$, and
+$\Var(\boldsymbol{\epsilon}\mid\mathbf{X})
+=\sigma^2\boldsymbol{\Omega}$.
+
+Consider a linear map $T_{\mathbf{X}}:\mathbb{R}^n\to\mathbb{R}^k$ defined
+by $\mathbf{y}\mapsto\widehat{\boldsymbol{\beta}}$; a matrix representing
+$T_{\mathbf{X}}$ is $\mathbf{A}'$.
+\[
+\begin{aligned}
+    \widehat{\boldsymbol{\beta}}_{ols}&=\mathbf{A}_1'\mathbf{y},
+    &\mathbf{A}_1'&=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}',\\
+    \widehat{\boldsymbol{\beta}}_{gls}&=\mathbf{A}_2'\mathbf{y},
+    &\mathbf{A}_2'&=(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+      \mathbf{X}'\boldsymbol{\Omega}^{-1}.
+\end{aligned}
+\]
+Let $L(\mathbf{A}):=\mathbf{A}'\mathbf{X}$. Clearly $L$ is linear in
+$\mathbf{A}$. $L(\mathbf{A}_1)=\mathbf{I}$ and
+$L(\mathbf{A}_2)=\mathbf{I}$. Let
+$\mathbf{C}:=\mathbf{A}_1-\mathbf{A}_2\in\ker(L)$, i.e.,
+$\mathbf{C}'\mathbf{X}=\mathbf{0}$.
+
+WTS
+\[
+    \sigma^2\left[
+      (\mathbf{X}'\mathbf{X})^{-1}
+      (\mathbf{X}'\boldsymbol{\Omega}\mathbf{X})
+      (\mathbf{X}'\mathbf{X})^{-1}
+      -(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+    \right]\succeq0.
+\]
+\[
+    (\mathbf{X}'\mathbf{X})^{-1}
+    (\mathbf{X}'\boldsymbol{\Omega}\mathbf{X})
+    (\mathbf{X}'\mathbf{X})^{-1}
+    =\mathbf{A}_1'\boldsymbol{\Omega}\mathbf{A}_1.
+\]
+{\small
+\[
+\begin{aligned}
+    &\mathbf{A}_1'\boldsymbol{\Omega}\mathbf{A}_1
+      -(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=(\mathbf{C}+\mathbf{A}_2)'\boldsymbol{\Omega}
+      (\mathbf{C}+\mathbf{A}_2)
+      -(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=(\mathbf{C}'\boldsymbol{\Omega}
+      +\mathbf{A}_2'\boldsymbol{\Omega})(\mathbf{C}+\mathbf{A}_2)
+      -(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=\mathbf{C}'\boldsymbol{\Omega}\mathbf{C}
+      +\mathbf{C}'\boldsymbol{\Omega}\mathbf{A}_2
+      +\mathbf{A}_2'\boldsymbol{\Omega}\mathbf{C}
+      +\mathbf{A}_2'\boldsymbol{\Omega}\mathbf{A}_2
+      -(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=\mathbf{C}'\boldsymbol{\Omega}\mathbf{C}
+      +\left((\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+       \mathbf{X}'\boldsymbol{\Omega}^{-1}\right)
+       \boldsymbol{\Omega}
+       \left(\boldsymbol{\Omega}^{-1}\mathbf{X}
+       (\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\right)\\
+    &\quad-(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=\mathbf{C}'\boldsymbol{\Omega}\mathbf{C},
+\end{aligned}
+\]
+}
+where
+\[
+    \mathbf{A}_2'\boldsymbol{\Omega}\mathbf{C}
+      =(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+       \mathbf{X}'\mathbf{C}=\mathbf{0}_k,
+    \qquad
+    \mathbf{C}'\boldsymbol{\Omega}\mathbf{A}_2=\mathbf{0}_k.
+\]
+Let $g(\mathbf{v})=\mathbf{v}'\boldsymbol{\Omega}\mathbf{v}$. Then
+$g(\mathbf{v})>0$ for all $\mathbf{v}\neq\mathbf{0}$ since
+$\boldsymbol{\Omega}$ is PD. Then
+\[
+    g(\mathbf{C}\mathbf{v})
+    =(\mathbf{C}\mathbf{v})'\boldsymbol{\Omega}
+      (\mathbf{C}\mathbf{v})
+    =\mathbf{v}'\mathbf{C}'\boldsymbol{\Omega}\mathbf{C}\mathbf{v}
+    \geq0
+    \qquad\text{for all }\mathbf{v}\neq\mathbf{0},
+\]
+since $\mathbf{C}$ may be $\mathbf{0}$. Hence,
+\[
+    \Var(\widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+    -\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})
+    =\sigma^2\mathbf{C}'\boldsymbol{\Omega}\mathbf{C}
+\]
+is PSD.
+\end{pf}
+
+\item Compute the (conditional) covariance for
+$\widehat{\boldsymbol{\beta}}_{ols}
+-\widehat{\boldsymbol{\beta}}_{gls}$:
+\[
+    \E\!\left[
+      (\widehat{\boldsymbol{\beta}}_{ols}
+       -\widehat{\boldsymbol{\beta}}_{gls})
+      (\widehat{\boldsymbol{\beta}}_{ols}
+       -\widehat{\boldsymbol{\beta}}_{gls})'
+      \mathrel{\Big|}\mathbf{X}
+    \right].
+\]
+
+\begin{pf}
+\[
+\begin{aligned}
+    &\Var(\widehat{\boldsymbol{\beta}}_{ols}
+      -\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})\\
+    &=\Var(\widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+      -\Cov(\widehat{\boldsymbol{\beta}}_{ols},
+        \widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})\\
+    &\quad-\Cov(\widehat{\boldsymbol{\beta}}_{gls},
+        \widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+      +\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})\\
+    &=\Var(\widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+      -\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X}).
+\end{aligned}
+\]
+\[
+\begin{aligned}
+    &\Cov(\widehat{\boldsymbol{\beta}}_{ols},
+      \widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X})\\
+    &=\E\!\left[
+      (\widehat{\boldsymbol{\beta}}_{ols}
+       -\E(\widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X}))
+      (\widehat{\boldsymbol{\beta}}_{gls}
+       -\E(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X}))'
+      \mathrel{\Big|}\mathbf{X}
+    \right]\\
+    &=\E\!\left[
+      (\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'
+      \boldsymbol{\epsilon}\boldsymbol{\epsilon}'
+      \boldsymbol{\Omega}^{-1}\mathbf{X}
+      (\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+      \mathrel{\Big|}\mathbf{X}
+    \right]\\
+    &=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'
+      \E(\boldsymbol{\epsilon}\boldsymbol{\epsilon}'\mid\mathbf{X})
+      \boldsymbol{\Omega}^{-1}\mathbf{X}
+      (\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=\sigma^2(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}
+      =\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X}).
+\end{aligned}
+\]
+Similarly,
+\[
+    \Cov(\widehat{\boldsymbol{\beta}}_{gls},
+      \widehat{\boldsymbol{\beta}}_{ols}\mid\mathbf{X})
+    =\Var(\widehat{\boldsymbol{\beta}}_{gls}\mid\mathbf{X}).
+    \qedhere
+\]
+\end{pf}
+
+\end{enumerate}
+
+\section{Part III}
+
+A researcher studies whether an optional training program ($D$) improves a
+worker's earnings ($Y$). Workers with stronger unobserved motivation ($A$) may
+both select into training and earn more. A randomized encouragement ($Z$) makes
+training more likely but is not intended to affect earnings directly. For the
+baseline simulation, the true causal effect of training on earnings is
+$0.70$ units.
+
+The following R code generates the synthetic data (the variable $A$ is
+generated for illustration but should be regarded as unobserved in the main
+analysis):
+\par\smallskip
+\noindent
+\begin{minipage}[t]{\linewidth}
+{\small
+\begin{verbatim}
+n <- 2000
+Z <- rbinom(n, 1, 0.5)          # randomized encouragement
+A <- rnorm(n)                    # unobserved motivation
+v <- rnorm(n)
+u <- rnorm(n)
+D <- 0.8 * Z + 0.8 * A + v      # training intensity
+Y <- 1 + 0.70 * D + 0.9 * A + u # earnings outcome
+ivdat <- data.frame(Y, D, Z)
+\end{verbatim}
+}
+\end{minipage}
+\par\smallskip
+
+Use \texttt{lm()} for OLS, the first stage, and the reduced form. For 2SLS, use
+an IV estimator that computes correct IV standard errors (for example,
+\texttt{ivreg::ivreg(Y \textasciitilde{} D | Z, data=ivdat)}). Do not use the
+usual OLS standard errors from simply regressing $Y$ on fitted $D$.
+
+\begin{enumerate}
+
+\item \textbf{Estimate the competing models.} Estimate (i) OLS of $Y$ on $D$,
+(ii) the first stage of $D$ on $Z$, (iii) the reduced form of $Y$ on $Z$, and
+(iv) 2SLS of $Y$ on $D$ using $Z$ as the instrument. Present a compact table of
+the relevant slopes and standard errors. Compare the OLS and 2SLS estimates
+with the true effect, $0.70$.
+
+\begin{ansbox}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& OLS & First stage & Reduced form & 2SLS \\
+Dependent variable & $Y$ & $D$ & $Y$ & $Y$ \\
+\midrule
+Constant
+    & $0.8170^{***}$ & $-0.0402$ & $0.9340^{***}$ & $0.9643^{***}$ \\
+    & $(0.0290)$ & $(0.0412)$ & $(0.0599)$ & $(0.0390)$ \\
+$D$ & $1.117^{***}$ & & & $0.7532^{***}$ \\
+    & $(0.0213)$ & & & $(0.0667)$ \\
+$Z$ & & $0.8891^{***}$ & $0.6697^{***}$ & \\
+    & & $(0.0564)$ & $(0.0853)$ & \\
+\midrule
+Observations & $2{,}000$ & $2{,}000$ & $2{,}000$ & $2{,}000$ \\
+$R^2$ & $0.59487$ & $0.11064$ & $0.02992$ & $0.02992$ \\
+Adjusted $R^2$ & $0.59467$ & $0.11020$ & $0.02943$ & $0.02943$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\noindent\emph{Heteroskedasticity-robust standard errors in parentheses.}
+\par
+\noindent\emph{Significance codes: ${}^{***}p<0.001$, ${}^{**}p<0.01$,
+${}^{*}p<0.05$.}\\
+
+OLS do not address endogeneity issue, confounding factor $A$ is positively correlated with $D$, so the OLS overestimates the true effect.
+\end{ansbox}
+
+\item \textbf{Explain the IV logic.} In words, explain what the first-stage and
+reduced-form regressions each measure. Verify numerically that the reduced-form
+slope divided by the first-stage slope agrees with the just-identified IV
+estimate. Explain why the ratio of these two slopes identifies the effect of
+$D$ on $Y$ when the instrument is valid.
+
+\begin{ansbox}
+The first stage measures the variation of $D$ caused by $Z$, denoted by
+$\pi_1$. The reduced form measures the effect of $Z$ on $Y$, denoted by
+$\pi_2$.
+
+The idea of IV is to capture the effect of $Z$ on $Y$ only through the channel
+of $D$, denoted by $\beta_{IV}$. Intuitively, $\pi_2=\beta_{IV}\pi_1$.
+Therefore,
+\[
+\begin{aligned}
+    \beta_{IV}
+    &=\frac{\pi_2}{\pi_1}
+      =\frac{\Cov(Y,Z)/\Var(Z)}{\Cov(D,Z)/\Var(Z)}\\
+    &=\frac{\Cov(\alpha+\beta D+\epsilon,Z)}{\Cov(D,Z)}\\
+    &=\beta+\frac{\Cov(\epsilon,Z)}
+      {\textcolor{red}{\Cov(D,Z)}}\\
+    &=\beta,
+\end{aligned}
+\]
+where $\Cov(D,Z)\neq0$ and $\Cov(\epsilon,Z)=0$.
+
+\textcolor{red}{Numerically,
+$\pi_2/\pi_1=0.6697/0.8891=0.7532$, which agrees with the
+just-identified IV estimate.}
+\end{ansbox}
+
+\item \textbf{Evaluate relevance.} Report the first-stage coefficient, its
+$t$-statistic, and the corresponding single-instrument first-stage
+$F$-statistic. Is the instrument strongly predictive in this simulated sample?
+Explain why a statistically significant first stage does \emph{not} establish
+the exclusion restriction or instrument exogeneity.
+
+\begin{ansbox}
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Statistic & Value \\
+\midrule
+First-stage coefficient on $Z$ & $0.8891$ \\
+$t$-statistic & $15.7651$ \\
+$F$-statistic $(t^2)$ & $248.5377$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rule of thumb for testing the relevance assumption is that the
+$F$-statistic is greater than 10. In this example, the instrument is highly
+predictive.
+
+However, this test cannot tell us whether the IV affects the outcome through
+another channel. In fact, we cannot test this assumption.
+\end{ansbox}
+
+\item \textbf{Stress-test the instrument.} Re-run the exercise under two
+alternative scenarios, using the same seed and underlying variables:
+\par\smallskip
+\noindent
+\begin{minipage}[t]{\linewidth}
+{\footnotesize
+\begin{verbatim}
+D_weak <- 0.05 * Z + 0.8 * A + v
+Y_weak <- 1 + 0.70 * D_weak + 0.9 * A + u
+Y_direct <- Y + 0.5 * Z  # encouragement also directly raises earnings
+\end{verbatim}
+}
+\end{minipage}
+\par\smallskip
+Estimate 2SLS for (a) $Y_{weak}$ on $D_{weak}$ instrumented by $Z$, and (b)
+$Y_{direct}$ on $D$ instrumented by $Z$. Compare with the baseline. Identify
+which scenario threatens relevance and which threatens exclusion; explain why
+a large first-stage $F$ cannot detect the second problem.
+
+\begin{thmbox}[Just-identification]
+Let
+\[
+    Y_i=\mathbf{X}_i'\boldsymbol{\beta}+\epsilon_i,
+    \qquad
+    \mathbf{X}_i\in\mathbb{R}^k,
+    \quad
+    \mathbf{z}_i\in\mathbb{R}^r.
+\]
+The exogeneity assumption gives the moment condition as follows:
+\[
+\begin{aligned}
+    \E\!\left[\mathbf{z}_i
+      (Y_i-\mathbf{X}_i'\boldsymbol{\beta})\right]&=\mathbf{0},\\
+    \E(\mathbf{z}_iY_i)
+      &=\E(\mathbf{z}_i\mathbf{X}_i')\boldsymbol{\beta},\\
+    \boldsymbol{\beta}
+      &=\left[\E(\mathbf{z}_i\mathbf{X}_i')\right]^{-1}
+        \E(\mathbf{z}_iY_i).
+\end{aligned}
+\]
+When $r=k$ and $\E(\mathbf{z}_i\mathbf{X}_i')$ is invertible
+(relevance assumption), $\boldsymbol{\beta}$ is just-identified.
+\end{thmbox}
+
+\begin{ansbox}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& Baseline & Weak relevance & Direct effect \\
+Dependent variable & $Y$ & $Y_{\mathrm{weak}}$ & $Y_{\mathrm{direct}}$ \\
+\midrule
+Constant & $0.9643^{***}$ & $0.9759^{***}$ & $0.9869^{***}$ \\
+         & $(0.0390)$ & $(0.0293)$ & $(0.0369)$ \\
+$D$      & $0.7532^{***}$ & & $1.316^{***}$ \\
+         & $(0.0667)$ & & $(0.0622)$ \\
+$D_{\mathrm{weak}}$ & & $1.040^{**}$ & \\
+         & & $(0.3955)$ & \\
+\midrule
+Observations & $2{,}000$ & $2{,}000$ & $2{,}000$ \\
+$R^2$ & $0.02992$ & $0.00144$ & $0.08600$ \\
+Adjusted $R^2$ & $0.02943$ & $0.00094$ & $0.08554$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\noindent\emph{Heteroskedasticity-robust standard errors in parentheses.}
+\par
+\noindent\emph{Significance codes: ${}^{***}p<0.001$, ${}^{**}p<0.01$,
+${}^{*}p<0.05$.}
+
+\par\vspace{0.75\baselineskip}
+
+The sample analog gives
+\[
+\begin{aligned}
+    \widehat{\boldsymbol{\beta}}_{IV}
+    &=(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\mathbf{Y}\\
+    &=\left(\frac{1}{N}\sum_{i=1}^N
+      \mathbf{z}_i\mathbf{X}_i'\right)^{-1}
+      \left(\frac{1}{N}\sum_{i=1}^N\mathbf{z}_iY_i\right).
+\end{aligned}
+\]
+
+For the simple case $r=k=1$, demean first. Then
+\[
+    \widehat{\beta}_{IV}
+    =\beta+(\mathbf{Z}'\mathbf{X})^{-1}\mathbf{Z}'\boldsymbol{\epsilon},
+    \qquad
+    \widehat{\beta}_{IV}-\beta
+    =\frac{N^{-1}\sum_{i=1}^N z_i\epsilon_i}
+      {N^{-1}\sum_{i=1}^N z_ix_i}.
+\]
+It follows that
+\[
+    \sqrt{N}(\widehat{\beta}_{IV}-\beta)
+    \xrightarrow{d}
+    \Normal\!\left(0,
+      \frac{\E(z_i^2\epsilon_i^2)}{q^2}\right),
+    \qquad q=\E(z_ix_i).
+\]
+Assume
+\[
+    \E(\epsilon_i^2\mid z_i)=\sigma^2,
+    \qquad
+    x_i=\pi_1z_i+v_i,
+    \qquad
+    \E(z_iv_i)=0
+    \quad\text{(first stage)}.
+\]
+Since
+\[
+    \Cov(x_i,z_i)=\pi_1\Var(z_i),
+    \qquad
+    q=\pi_1\E(z_i^2),
+\]
+we have
+\[
+\begin{aligned}
+    V_\beta
+    &=\frac{\E\!\left[\E(z_i^2\epsilon_i^2\mid z_i)\right]}{q^2}
+      =\frac{\sigma^2\E(z_i^2)}{q^2}
+      =\frac{\sigma^2}{\pi_1^2\Var(z_i)},\\
+    \operatorname{Avar}(\widehat{\beta}_{IV})
+    &\approx\frac{\sigma^2}{N\pi_1^2\Var(z_i)}.
+\end{aligned}
+\]
+Hence, a smaller $\pi_1$ leads to a higher standard error, which is
+undesirable.
+
+
+The first scenarior threatens the relevance assumption (the F-statistic in the first-stage is...)
+The second on threatens the exclusion assumption. Again, larger first-stage F cannot decect the effect of $Z$ on $Y$ outside the channel of $D$.
+
+\end{ansbox}
+
+\end{enumerate}
+
+\begin{codebox}[R code for Part III]
+\inputminted[firstline=1,lastline=57,linenos=false,xleftmargin=0.5em]{r}{hw2_code.R}
+\end{codebox}
+
+\section{Part IV}
+
+Consider the three-equations model,
+\[
+    y=\beta x+u;\qquad x=\lambda u+\epsilon;\qquad z=\gamma\epsilon+v,
+\]
+where independent errors $u$, $\epsilon$, and $v$ are i.i.d. normal with mean
+$0$ and variances, respectively, $\sigma_u^2$, $\sigma_\epsilon^2$, and
+$\sigma_v^2$.
+
+\begin{enumerate}
+
+\item Show that
+$\plim(\widehat{\beta}_{ols}-\beta)
+=\lambda\sigma_u^2/(\lambda^2\sigma_u^2+\sigma_\epsilon^2)$.
+
+\begin{ansbox}
+\[
+\begin{aligned}
+    \beta_{ols}
+    &=\frac{\Cov(y,x)}{\Var(x)}
+      =\frac{\Cov(\beta x+u,x)}{\Var(x)}
+      =\beta+\frac{\Cov(u,x)}{\Var(x)}.
+\end{aligned}
+\]
+The sample analog gives
+\[
+    \widehat{\beta}_{ols}
+    =\beta+
+      \frac{\sum_i(u_i-\bar{u})(x_i-\bar{x})}
+      {\sum_i(x_i-\bar{x})^2}.
+\]
+By WLLN,
+\[
+\begin{aligned}
+    \widehat{\beta}_{ols}
+    &\xrightarrow{p}
+      \beta+\frac{\Cov(u,\lambda u+\epsilon)}
+      {\Var(\lambda u+\epsilon)}\\
+    &=\beta+
+      \frac{\textcolor{red}{\lambda}\Var(u)}
+      {\lambda^2\Var(u)+\Var(\epsilon)}.
+\end{aligned}
+\]
+Therefore,
+\[
+    \widehat{\beta}_{ols}-\beta
+    \xrightarrow{p}
+    \frac{\textcolor{red}{\lambda}\sigma_u^2}
+    {\lambda^2\sigma_u^2+\sigma_\epsilon^2}.
+\]
+\end{ansbox}
+
+\item Show that the square correlation
+\[
+    \rho_{xz}^2
+    =\frac{(\gamma\sigma_\epsilon^2)^2}
+    {(\lambda^2\sigma_u^2+\sigma_\epsilon^2)
+     (\gamma^2\sigma_\epsilon^2+\sigma_v^2)}.
+\]
+
+\begin{ansbox}
+By independence,
+\[
+\begin{aligned}
+    \Cov(x,z)
+    &=\Cov(\lambda u+\epsilon,\gamma\epsilon+v)
+      =\gamma\Var(\epsilon),\\
+    \Var(x)
+    &=\Var(\lambda u+\epsilon)
+      =\lambda^2\Var(u)+\Var(\epsilon),\\
+    \Var(z)
+    &=\Var(\gamma\epsilon+v)
+      =\gamma^2\Var(\epsilon)+\Var(v).
+\end{aligned}
+\]
+Hence,
+\[
+    \rho_{xz}^2
+    =\frac{\Cov(x,z)^2}{\Var(x)\Var(z)}
+    =\frac{(\gamma\sigma_\epsilon^2)^2}
+    {(\lambda^2\sigma_u^2+\sigma_\epsilon^2)
+     (\gamma^2\sigma_\epsilon^2+\sigma_v^2)}.
+\]
+\end{ansbox}
+
+\item Show that
+\[
+    \widehat{\beta}_{IV}=m_{zy}/m_{zx}
+    =\beta+\frac{m_{zu}}{\lambda m_{zu}+m_{z\epsilon}},
+\]
+where, for example, $m_{zy}=n^{-1}\sum_{i=1}^n z_i y_i$.
+
+\begin{ansbox}
+\[
+\begin{aligned}
+    \beta_{IV}
+    &=\frac{\Cov(y,z)}{\Cov(x,z)}
+      =\frac{\Cov(\beta x+u,z)}{\Cov(x,z)}\\
+    &=\beta+\frac{\Cov(u,z)}{\Cov(x,z)}\\
+    &=\beta+\frac{\Cov(u,z)}{\Cov(\lambda u+\epsilon,z)}\\
+    &=\beta+
+      \frac{\Cov(u,z)/\Var(z)}
+      {[\lambda\Cov(u,z)+\Cov(\epsilon,z)]/\Var(z)},
+\end{aligned}
+\]
+where $z=\gamma\epsilon+v$, and $u$, $\epsilon$, and $v$ are independent.
+The sample analog gives
+\[
+    \widehat{\beta}_{IV}
+    =\beta+\frac{m_{zu}}{\lambda m_{zu}+m_{z\epsilon}},
+    \qquad
+    \mu_u=0,\quad\mu_x=0,\quad\mu_\epsilon=0.
+\]
+\end{ansbox}
+
+\item Show that $\widehat{\beta}_{IV}-\beta\approx1/\lambda$ if
+$\gamma$ (or $\rho_{xz}$) $\approx0$.
+
+\begin{ansbox}
+\[
+    \Cov(\epsilon,z)
+    =\Cov(\epsilon,\gamma\epsilon+v)
+    =\gamma\Var(\epsilon)
+    \approx0
+    \qquad\text{as }\gamma\approx0.
+\]
+Then
+\[
+    \widehat{\beta}_{IV}-\beta
+    =\frac{m_{zu}}{\lambda m_{zu}+m_{z\epsilon}}
+    \approx\frac{1}{\lambda},
+    \qquad m_{z\epsilon}\approx0.
+\]
+\end{ansbox}
+
+\begin{pbox}
+\begin{remark}
+\[
+    \Cov(z,x)
+    =\Cov(\gamma\epsilon+v,\lambda u+\epsilon)
+    \approx0
+    \qquad\text{as }\gamma\to0.
+\]
+The relevance assumption may not hold.
+\end{remark}
+\end{pbox}
+
+\item Show that $\widehat{\beta}_{IV}-\beta\approx\infty$ if
+$m_{zu}=-\gamma\sigma_\epsilon^2/\lambda$.
+
+\begin{ansbox}
+\[
+    \Cov(z,\epsilon)
+    =\Cov(\gamma\epsilon+v,\epsilon)
+    =\gamma\Var(\epsilon)
+    =\gamma\sigma_\epsilon^2.
+\]
+Informally, if
+\[
+    m_{zu}=-\frac{\gamma\sigma_\epsilon^2}{\lambda},
+\]
+then
+\[
+    \lambda m_{zu}+m_{z\epsilon}=0
+    \quad\Longrightarrow\quad
+    \widehat{\beta}_{IV}-\beta\approx\infty.
+\]
+\end{ansbox}
+
+\begin{pbox}
+\begin{remark}
+This implies
+\[
+    m_{zx}=\lambda m_{zu}+m_{z\epsilon}
+    =\lambda\left(-\frac{m_{z\epsilon}}{\lambda}\right)
+      +m_{z\epsilon}
+    =0.
+\]
+Weak IV threatens the identification.
+\end{remark}
+\end{pbox}
+
+\item What do the last two results imply regarding the finite-sample biases
+and the moment of $\widehat{\beta}_{IV}-\beta$ when the instruments are poor?
+
+\begin{ansbox}
+The above two examples show that weak IV induces larger sampling noise.
+In the finite-sample case, $\widehat{\beta}$ may be close to the true $\beta$
+or lie in the tail of the sampling distribution.
+This means the estimator may be biased.
+Also, larger standard error leads to the problem about statistics inference.
+\end{ansbox}
+
+\begin{pbox}
+\begin{remark}
+Consistency may work, but weak IV threatens identification.
+\end{remark}
+\end{pbox}
+
+\end{enumerate}
+
+\section{Part V}
+
+Use the OLS method to estimate a linear multiple regression model.
+
+Consider a regression model
+$y_i=\alpha+\beta_1x_{1i}+\beta_2x_{2i}+\epsilon_i$. The Data Generating
+Process (DGP) is based on this regression model as well as the parameters
+designed as follows: $x_{1i}\sim N(2,1)$, $x_{2i}\sim\operatorname{Poisson}(4)$,
+$\epsilon_i\sim N(0,1)$,
+$\boldsymbol{\theta}=(\alpha,\beta_1,\beta_2)'=(1,1,-2)'$.
+
+\begin{enumerate}
+
+\item Generate 100 independent random samples of $(y,x_1,x_2)$ using the DGP
+as stated above.
+
+\begin{ansbox}
+See attached code.
+\end{ansbox}
+
+\item Calculate and report the estimate $\widehat{\boldsymbol{\theta}}$ and its covariance
+matrix using the OLS formula.
+
+\begin{ansbox}
+For the original dataset, the OLS estimate is
+\[
+    \widehat{\boldsymbol{\theta}}_{\mathrm{old}}
+    =
+    \begin{pmatrix}
+        \widehat{\alpha}\\
+        \widehat{\beta}_1\\
+        \widehat{\beta}_2
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+         1.021317\\
+         1.118460\\
+        -2.020089
+    \end{pmatrix}.
+\]
+Its estimated covariance matrix is
+\[
+\widehat{\mathbf{V}}(\widehat{\boldsymbol{\theta}}_{\mathrm{old}})
+=
+\begin{pmatrix}
+ 0.08699996 & -0.02129764 & -0.01027926\\
+-0.02129764 &  0.01055077 &  0.00028761\\
+-0.01027926 &  0.00028761 &  0.00270943
+\end{pmatrix}.
+\]
+Here we use the homoskedastic OLS covariance estimator
+$s^2(\mathbf{X}'\mathbf{X})^{-1}$.
+\end{ansbox}
+
+\item Now change the distribution of $x_{1i}$ in DGP to $N(2,36)$. Repeat
+steps 1 and 2. Compare your results with step 2, What do you see in the variance
+of $\widehat{\boldsymbol{\theta}}$?
+
+\begin{ansbox}
+For the new dataset,
+\[
+    \widehat{\boldsymbol{\theta}}_{\mathrm{new}}
+    =
+    \begin{pmatrix}
+         1.218750\\
+         1.019743\\
+        -2.020089
+    \end{pmatrix},
+\]
+and
+\[
+\widehat{\mathbf{V}}(\widehat{\boldsymbol{\theta}}_{\mathrm{new}})
+=
+\begin{pmatrix}
+ 0.04531552 & -0.00061884 & -0.00979991\\
+-0.00061884 &  0.00029308 &  0.00004793\\
+-0.00979991 &  0.00004793 &  0.00270943
+\end{pmatrix}.
+\]
+
+\begin{center}
+\textbf{Variance of $\widehat{\boldsymbol{\beta}}$}\par\smallskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& $\Var(x_1)=1$ & $\Var(x_1)=36$\\
+\midrule
+$\widehat{\Var}(\widehat{\beta}_1)$ & 0.01055077 & 0.00029308\\
+$\widehat{\Var}(\widehat{\beta}_2)$ & 0.00270943 & 0.00270943\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For convenience, we demean first. Let
+\[
+    S_{12}=\sum_i x_{2i}x_{1i},
+    \qquad
+    S_{11}=\sum_i x_{1i}^2,
+    \qquad
+    S_{22}=\sum_i x_{2i}^2,
+\]
+which are the sample analogs of $\Cov(x_1,x_2)$, $\Var(x_1)$, and
+$\Var(x_2)$, respectively. Also, let
+\[
+    \rho_{12}^2=\frac{S_{12}^2}{S_{11}S_{22}}.
+\]
+By FWL,
+\[
+    x_{2i}=\delta x_{1i}+v_i,
+    \qquad
+    \widehat{\delta}
+    =\frac{\sum_i x_{2i}x_{1i}}{\sum_i x_{1i}^2}
+    =\frac{S_{12}}{S_{11}},
+    \qquad
+    x_{2i}^*=x_{2i}-\widehat{\delta}x_{1i}.
+\]
+Therefore,
+\[
+\begin{aligned}
+    \Var(\textcolor{red}{\widehat{\beta}_2}\mid\mathbf{X})
+    &=\sigma_\epsilon^2
+      (\mathbf{x}_2^{*\prime}\mathbf{x}_2^*)^{-1}\\
+    &=\sigma_\epsilon^2\left[
+      \sum_i\left(x_{2i}-
+      \frac{S_{12}}{\textcolor{red}{S_{11}}}x_{1i}\right)^2
+      \right]^{-1}\\
+    &=\sigma_\epsilon^2\left[
+      \sum_i x_{2i}^2
+      +\frac{S_{12}^2}{S_{11}^2}\sum_i x_{1i}^2
+      -2\frac{S_{12}}{S_{11}}\sum_i x_{2i}x_{1i}
+      \right]^{-1}\\
+    &=\sigma_\epsilon^2\left(
+      S_{22}+\frac{S_{12}^2}{S_{11}}
+      -2\frac{S_{12}^2}{S_{11}}
+      \right)^{-1}\\
+    &=\sigma_\epsilon^2S_{22}^{-1}
+      \left(1-\frac{S_{12}^2}{S_{11}S_{22}}\right)^{-1}\\
+    &=\sigma_\epsilon^2S_{22}^{-1}(1-\rho_{12}^2)^{-1}.
+\end{aligned}
+\]
+In our DGP, $\rho_{12}\textcolor{red}{\xrightarrow{p}0}$. Therefore,
+\[
+    \textcolor{red}{
+    \widehat{\Var}(\widehat{\beta}_2)
+    \approx s^2S_{22}^{-1}.}
+\]
+By symmetry,
+\[
+    \textcolor{red}{
+    \widehat{\Var}(\widehat{\beta}_1)
+    \approx s^2S_{11}^{-1}.}
+\]
+Hence, $S_{11}\uparrow$,
+$\widehat{\Var}(\widehat{\beta}_1)\downarrow$, and
+$\widehat{\Var}(\widehat{\beta}_2)$
+\textcolor{red}{remains approximately unchanged}.
+
+Intuitively, we obtain $\widetilde{\mathbf{x}}_2$ by projecting
+$\mathbf{x}_2$ onto $\operatorname{span}\{\mathbf{x}_1\}^{\perp}$.
+The column space does not change, so the variance will not change.
+\end{ansbox}
+
+\item Repeat step 1 and step 2 for 1000 times and record
+$\widehat{\boldsymbol{\theta}}$ for
+each repetition. Plot the (empirical) distributions of $\widehat{\alpha}$,
+$\widehat{\beta}_1$ and $\widehat{\beta}_2$. Compare it with the limiting
+distributions of $\widehat{\alpha}$, $\widehat{\beta}_1$ and
+$\widehat{\beta}_2$, what do you find?
+
+\begin{ansbox}
+Under the original DGP,
+\[
+\mathbf{Q}=\E(\mathbf{x}_i\mathbf{x}_i')
+=
+\begin{pmatrix}
+1&2&4\\
+2&5&8\\
+4&8&20
+\end{pmatrix},
+\qquad
+\mathbf{Q}^{-1}
+=
+\begin{pmatrix}
+9&-2&-1\\
+-2&1&0\\
+-1&0&0.25
+\end{pmatrix}.
+\]
+Because $\sigma_\epsilon^2=1$, the limiting approximation for $N=100$ is
+\[
+    \widehat{\boldsymbol{\theta}}
+    \overset{\mathrm{approx.}}{\sim}
+    \Normal\!\left(
+      \boldsymbol{\theta},\frac{\mathbf{Q}^{-1}}{100}
+    \right).
+\]
+
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& Empirical & Empirical & Limiting & Limiting\\
+Parameter & mean & variance & mean & variance\\
+\midrule
+$\widehat{\alpha}$  &  1.002646 & 0.0910953 &  1 & 0.0900\\
+$\widehat{\beta}_1$ &  1.002111 & 0.0105031 &  1 & 0.0100\\
+$\widehat{\beta}_2$ & -2.000772 & 0.0023887 & -2 & 0.0025\\
+\bottomrule
+\end{tabular}
+\end{center}
+The empirical means and variances are close to their limiting counterparts,
+and the histograms closely follow the limiting normal densities.
+\end{ansbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figure/q5_sampling_distributions.pdf}
+\caption{Empirical sampling distributions from 1,000 replications and their
+limiting normal approximations. The dashed lines indicate the true parameter
+values.}
+\label{fig:q5-sampling-distributions}
+\end{figure}
+
+\end{enumerate}
+
+\begin{codebox}[R code for Part V]
+\inputminted[firstline=60,lastline=234,linenos=false,xleftmargin=0.5em]{r}{hw2_code.R}
+\end{codebox}
+
+\begin{thebibliography}{9}
+
+\bibitem{cameron2011}\hypertarget{ref:cameron2011}{}
+A. Colin Cameron, Jonah B. Gelbach, and Douglas L. Miller.
+``Robust Inference With Multiway Clustering.''
+\emph{Journal of Business \& Economic Statistics}, 29(2):238--249, 2011.
+\href{https://doi.org/10.1198/jbes.2010.07136}
+{doi:10.1198/jbes.2010.07136}.
+
+\end{thebibliography}
+
+\end{document}

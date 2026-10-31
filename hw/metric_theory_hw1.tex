@@ -1,0 +1,1772 @@
+\documentclass[12pt]{article}
+\usepackage{style_for_hw}
+\usepackage{mathrsfs}
+
+\title{Econometric Theory (I) A\\[0.5em]\large Problem Set 1}
+\author{Yin-Yun Li}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Part I}
+
+We will omit the proofs of the following three important theorems and use them directly.
+
+\begin{thmbox}[Law of Iterated Expectation; LIE]
+If $Y$ is integrable, then
+$\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]=\mathbb{E}(Y)$.
+
+\end{thmbox}
+
+\begin{thmbox}[Pull-Out Property]
+If $g(X)Y$ is integrable, then
+\[
+    \mathbb{E}[g(X)Y\mid X]=g(X)\mathbb{E}(Y\mid X).
+\]
+\end{thmbox}
+
+\begin{thmbox}[Law of the Unconscious Statistician; LOUS]
+If $X$ has density $f_X$ and $g(X)$ is integrable, then
+\[
+    \mathbb{E}[g(X)]=\int_x g(x)f_X(x)\,dx.
+\]
+\end{thmbox}
+
+\begin{enumerate}
+
+\item Show that $\mathbb{E}(\epsilon\mid X)=0$ implies $\mathbb{E}(\epsilon)=0$.
+
+\begin{pf}
+By LIE,
+\[
+    \mathbb{E}(\epsilon)
+    =\mathbb{E}\!\left[
+        \underbrace{\mathbb{E}(\epsilon\mid X)}_{=0}
+    \right]
+    =0.
+\]
+\end{pf}
+
+
+
+\item Show $\mathbb{E}(\epsilon\mid X)=0$ implies $\mathbb{E}(X'\epsilon)=0$.
+
+\begin{pbox}
+\begin{proposition}\label{prop:conditional-product}
+\[
+    \mathbb{E}_{X,Y}[g(X)Y]
+    =\mathbb{E}_X\mathbb{E}_{Y\mid X}[g(X)Y\mid X].
+\]
+\end{proposition}
+\end{pbox}
+
+\begin{pf}
+For the proposition,
+{\small
+\begin{align*}
+    \mathbb{E}\!\left[\mathbb{E}(g(X)Y\mid X)\right]
+    &=\int_x \mathbb{E}(g(X)Y\mid X)f(x)\,dx\\
+    &=\int_x g(x)\mathbb{E}(Y\mid X)f(x)\,dx
+      &&\text{(by Pull-Out Property)}\\
+    &=\int_x g(x)\int_y y f(y\mid x)\,dy\,f(x)\,dx\\
+    &=\int_x\int_y g(x)y f(y,x)\,dy\,dx\\
+    &=\mathbb{E}(g(X)Y).
+\end{align*}
+}
+Therefore,
+\begin{align*}
+    \mathbb{E}(X'\epsilon)
+    &=\mathbb{E}\!\left[\mathbb{E}(X'\epsilon\mid X)\right]
+      &&\text{(by Prop.~\ref{prop:conditional-product})}\\
+    &=\mathbb{E}\!\left[X'\underbrace{\mathbb{E}(\epsilon\mid X)}_{=0\text{ by assumption}}\right]
+      &&\text{(by Pull-Out Property)}\\
+    &=0.
+\end{align*}
+\end{pf}
+
+\item Show $\Cov(X,Y)=\Cov(X,\mathbb{E}(Y\mid X))$.
+
+\begin{pf}
+{\small
+\begin{align*}
+    \Cov(X,Y)
+    &=\mathbb{E}[XY]-\mathbb{E}(X)\mathbb{E}(Y)
+      &&\text{(by definition)}\\
+    &=\mathbb{E}\!\left[\mathbb{E}(XY\mid X)\right]
+      -\mathbb{E}(X)\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]
+      &&\text{(by Prop.~\ref{prop:conditional-product} and LIE)}\\
+    &=\mathbb{E}\!\left[X\mathbb{E}(Y\mid X)\right]
+      -\mathbb{E}(X)\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]
+      &&\text{(by Pull-Out Property)}\\
+    &=\Cov(X,\mathbb{E}(Y\mid X))
+      &&\text{(by definition)}.
+\end{align*}
+}
+\end{pf}
+
+\item Show $\Cov(\mathbb{E}(Y\mid X),Y-\mathbb{E}(Y\mid X))=0$. Then use this result to show
+\[
+    \Var(Y)=\mathbb{E}(\Var(Y\mid X))+\Var(\mathbb{E}(Y\mid X)).
+\]
+\begin{pf}
+\begin{align*}
+    \Cov(\mathbb{E}(Y\mid X),Y-\mathbb{E}(Y\mid X))
+    =\Cov(\mathbb{E}(Y\mid X),Y)-\Cov(\mathbb{E}(Y\mid X),\mathbb{E}(Y\mid X)).
+\end{align*}
+Let $\mathbb{E}(Y\mid X)=g(X)$. For the first term,
+{\footnotesize
+\begin{align*}
+    \Cov(g(X),Y)
+    &=\mathbb{E}(g(X)Y)-\mathbb{E}(g(X))\mathbb{E}(Y)\\
+    &=\mathbb{E}\!\left[\mathbb{E}(g(X)Y\mid X)\right]
+      -\mathbb{E}(g(X))\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]
+      &&\text{(by Prop.~\ref{prop:conditional-product} and LIE)}\\
+    &=\mathbb{E}\!\left[g(X)\mathbb{E}(Y\mid X)\right]
+      -\mathbb{E}(g(X))\mathbb{E}(g(X))
+      &&\text{(by Pull-Out Property)}\\
+    &=\mathbb{E}[(g(X))^2]-[\mathbb{E}(g(X))]^2\\
+    &=\Var(g(X))\\
+    &=\Cov(g(X),g(X)).
+\end{align*}
+}
+Hence,
+\[
+    \Cov(\mathbb{E}(Y\mid X),Y-\mathbb{E}(Y\mid X))=0. \tag{$*$}
+\]
+
+Now, decompose
+\[
+    Y
+    =\underbrace{\mathbb{E}(Y\mid X)}_{g(X)}
+     +\underbrace{Y-\mathbb{E}(Y\mid X)}_{u}.
+\]
+Then
+\[
+    \mathbb{E}(u)
+    =\mathbb{E}(Y-\mathbb{E}(Y\mid X))
+    =\mathbb{E}(Y)-\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]
+    =0. \tag{$**$}
+\]
+Thus,
+\begin{align*}
+    \Var(Y)
+    &=\Var(g(X)+u)\\
+    &=\Var(g(X))+\Var(u)+2\Cov(g(X),u)\\
+    &=\Var(g(X))+\mathbb{E}(u^2)-[\mathbb{E}(u)]^2\\
+    &=\Var(g(X))+\mathbb{E}(u^2),
+\end{align*}
+where the covariance term is zero by $(*)$, and $\mathbb{E}(u)=0$ by $(**)$. Note that
+\begin{align*}
+    \mathbb{E}(u^2)
+    &=\mathbb{E}\!\left[\mathbb{E}(u^2\mid X)\right]\\
+    &=\mathbb{E}\!\left[\mathbb{E}\!\left((Y-\mathbb{E}(Y\mid X))^2\mid X\right)\right]\\
+    &=\mathbb{E}(\Var(Y\mid X))
+      &&\text{(by definition)}.
+\end{align*}
+Therefore,
+\[
+    \Var(Y)=\Var(\mathbb{E}(Y\mid X))+\mathbb{E}(\Var(Y\mid X)).
+\]
+\end{pf}
+
+\item Show $\mathbb{E}[\mathbb{E}(Y\mid X_1,X_2)\mid X_1]=\mathbb{E}(Y\mid X_1)$, which we could phrase it as ``the smaller information set wins.''
+
+\begin{pf}
+Fix $X_1=x_1$, and let
+\[
+    m(x_1,x_2)=\mathbb{E}[Y\mid X_1=x_1,X_2=x_2].
+\]
+Then
+\[
+\resizebox{\linewidth}{!}{$
+\begin{aligned}
+    \mathbb{E}[m(x_1,X_2)\mid X_1=x_1]
+    &=\int_{x_2}m(x_1,x_2)f_{X_2\mid X_1}(x_2\mid x_1)\,dx_2\\
+    &=\int_{x_2}
+      \underbrace{\int_y y f_{Y\mid X_1,X_2}(y\mid x_1,x_2)\,dy}_{\text{function of }x_2}
+      f_{X_2\mid X_1}(x_2\mid x_1)
+      \,dx_2\\
+    &=\int_{x_2}\int_y y f(y,x_2\mid x_1)\,dy\,dx_2\\
+    &=\int_y y\int_{x_2}f(y,x_2\mid x_1)\,dx_2\,dy
+      &&\text{(by Fubini's theorem)}\\
+    &=\int_y y f(y\mid x_1)\,dy\\
+    &=\mathbb{E}[Y\mid X_1=x_1].
+\end{aligned}
+$}
+\]
+The equality holds for almost every $X_1=x_1$, so the proof is complete.
+\end{pf}
+
+\begin{pbox}
+\begin{remark}[Why Fubini applies]
+Fix $X_1=x_1$, and define
+\[
+    g_{x_1}(y,x_2)=y f(y,x_2\mid x_1).
+\]
+Because $|g_{x_1}(y,x_2)|=|y|f(y,x_2\mid x_1)$ is nonnegative and
+measurable, Tonelli's theorem identifies its integral over the product space
+with either iterated integral, even before we know whether the common value is
+finite. In particular,
+\begin{align*}
+    \iint_{\mathcal{Y}\times\mathcal{X}_2}
+      |g_{x_1}(y,x_2)|\,dy\,dx_2
+    &=\int_y |y|\left[\int_{x_2}f(y,x_2\mid x_1)\,dx_2\right]dy\\
+    &=\int_y |y|f(y\mid x_1)\,dy\\
+    &=\mathbb{E}(|Y|\mid X_1=x_1).
+\end{align*}
+Since $Y$ is integrable,
+\[
+    \mathbb{E}\!\left[\mathbb{E}(|Y|\mid X_1)\right]
+    =\mathbb{E}|Y|<\infty.
+\]
+Therefore, $\mathbb{E}(|Y|\mid X_1=x_1)<\infty$ for almost every $x_1$.
+Thus the double integral of $|g_{x_1}|$ over the product space is finite, so
+$g_{x_1}$ is absolutely integrable. Fubini's theorem may now be applied to the
+possibly signed function $g_{x_1}$ to interchange the order of integration.
+\end{remark}
+\end{pbox}
+
+\item Suppose $X$ has full column rank. Show that the matrix
+\[
+    M=I-X(X'X)^{-1}X'
+\]
+is idempotent.
+
+\begin{pf}
+Let
+\[
+    X(X'X)^{-1}X'=P.
+\]
+Then
+\begin{align*}
+    P^2
+    &=\bigl(X(X'X)^{-1}X'\bigr)
+      \bigl(X(X'X)^{-1}X'\bigr)\\
+    &=X(X'X)^{-1}X'=P,
+\end{align*}
+so $P$ is idempotent. Also,
+\begin{align*}
+    M^2
+    &=(I-P)(I-P)\\
+    &=I^2-IP-PI+P^2\\
+    &=I^2-2P+P\\
+    &=I-P=M,
+\end{align*}
+so $M$ is idempotent.
+\end{pf}
+
+\item\label{item:chi-square} $(x_1,\ldots,x_n)\iid \Normal(\mu,\sigma^2)$, show
+\[
+    \frac{\sum_{i=1}^n(x_i-\overline{x})^2}{\sigma^2}\sim\chi^2(n-1).
+\]
+
+\begin{pf}
+Recall that
+\begin{align*}
+    \frac{1}{\sigma^2}\sum_{i=1}^n(x_i-\overline{x})^2
+    &=\frac{1}{\sigma^2}\sum_{i=1}^n
+      \bigl[(x_i-\mu)-(\overline{x}-\mu)\bigr]^2\\
+    &=\frac{1}{\sigma^2}\left[
+      \sum_{i=1}^n(x_i-\mu)^2
+      -\sum_{i=1}^n2(x_i-\mu)(\overline{x}-\mu)
+      +\sum_{i=1}^n(\overline{x}-\mu)^2
+      \right]\\
+    &=\frac{1}{\sigma^2}\left[
+      \sum_{i=1}^n(x_i-\mu)^2
+      -2n(\overline{x}-\mu)^2
+      +n(\overline{x}-\mu)^2
+      \right]\\
+    &=\sum_{i=1}^n\left(\frac{x_i-\mu}{\sigma}\right)^2
+      -\left(\frac{\overline{x}-\mu}{\sigma/\sqrt{n}}\right)^2. \tag{1}
+\end{align*}
+Let
+\[
+    Z_i=\frac{X_i-\mu}{\sigma},
+    \qquad
+    Z=\begin{pmatrix}Z_1&Z_2&\cdots&Z_n\end{pmatrix}'
+    \sim \Normal(0,I_n).
+\]
+Consider
+\[
+    q_1=\frac{1}{\sqrt{n}}
+    \begin{pmatrix}1&1&\cdots&1\end{pmatrix}'.
+\]
+By the basis extension theorem and Gram--Schmidt process, we obtain an
+orthonormal basis $\{q_1,q_2,\ldots,q_n\}$. Let
+\[
+    Q=
+    \begin{pmatrix}
+        \rule[0.5ex]{1.5em}{0.4pt} & q_1' & \rule[0.5ex]{1.5em}{0.4pt}\\
+        \rule[0.5ex]{1.5em}{0.4pt} & q_2' & \rule[0.5ex]{1.5em}{0.4pt}\\
+        & \vdots &\\
+        \rule[0.5ex]{1.5em}{0.4pt} & q_n' & \rule[0.5ex]{1.5em}{0.4pt}
+    \end{pmatrix}.
+\]
+Then $Q$ is orthogonal; that is, $Q'Q=QQ'=I_n$.
+
+Now apply the orthogonal transformation $Y=QZ$. Since
+\[
+    Z\sim \Normal(0,I_n),
+\]
+we have
+\[
+    Y=QZ\sim \Normal(0,QI_nQ')=\Normal(0,I_n).
+\]
+Therefore, $Y_1,Y_2,\ldots,Y_n\iid \Normal(0,1)$. Moreover,
+\begin{align*}
+    Y_1
+    &=q_1'Z
+      =\frac{1}{\sqrt{n}}\sum_{i=1}^n Z_i
+      =\frac{1}{\sqrt{n}}\sum_{i=1}^n\frac{X_i-\mu}{\sigma}\\
+    &=\frac{n\overline{X}-n\mu}{\sqrt{n}\sigma}
+      =\frac{\overline{X}-\mu}{\sigma/\sqrt{n}},
+\end{align*}
+so
+\[
+    Y_1^2=\left(\frac{\overline{X}-\mu}{\sigma/\sqrt{n}}\right)^2.
+\]
+
+Also, $Q$ is orthogonal if and only if $Q$ is an isometry. Hence,
+\[
+    \lVert Y\rVert^2=\lVert QZ\rVert^2=\lVert Z\rVert^2,
+\]
+which implies
+\[
+    Y_1^2+\sum_{j=2}^nY_j^2
+    =\sum_{i=1}^nZ_i^2
+    =\sum_{i=1}^n\left(\frac{X_i-\mu}{\sigma}\right)^2. \tag{2}
+\]
+Combining (1) and (2),
+\[
+    \sum_{j=2}^nY_j^2
+    =\sum_{i=1}^n\left(\frac{X_i-\overline{X}}{\sigma}\right)^2.
+\]
+Since $Y_j\sim \Normal(0,1)$, we have $Y_j^2\sim\chi^2(1)$. Therefore,
+\[
+    \sum_{j=2}^nY_j^2\sim\chi^2(n-1).
+\]
+Hence,
+\[
+    \frac{1}{\sigma^2}\sum_{i=1}^n(X_i-\overline{X})^2
+    \sim\chi^2(n-1).
+\]
+\end{pf}
+
+\item $(x_1,\ldots,x_n)\iid \Normal(\mu,\sigma^2)$,
+\[
+    S^2=\frac{1}{n-1}\sum_{i=1}^n(x_i-\overline{x})^2,
+\]
+show
+\[
+    \frac{\overline{x}-\mu}{S/\sqrt{n}}\sim t(n-1).
+\]
+
+\begin{pf}
+Let
+\[
+    U=\frac{\overline{X}-\mu}{\sigma/\sqrt{n}},
+    \qquad
+    V=\frac{(n-1)S^2}{\sigma^2}.
+\]
+Then $U\sim \Normal(0,1)$ and $V\sim\chi^2(n-1)$ by
+part~\ref{item:chi-square}. Also, in the proof of
+part~\ref{item:chi-square},
+\[
+    U=Y_1,
+    \qquad
+    V=\sum_{j=2}^nY_j^2.
+\]
+Since $Y_1,Y_2,\ldots,Y_n\iid \Normal(0,1)$, we have $U\ind V$. Therefore,
+\begin{align*}
+    \frac{\overline{x}-\mu}{S/\sqrt{n}}
+    =\frac{\sqrt{n}(\overline{x}-\mu)/\sigma}
+    {\sqrt{\dfrac{(n-1)S^2/\sigma^2}{n-1}}}
+    =\frac{U}{\sqrt{V/(n-1)}}
+    \sim t(n-1).
+\end{align*}
+\end{pf}
+
+
+
+\item Let $X$ and $Y$ be random variables with finite means. Show
+\[
+    \min_{g(X)}\mathbb{E}(Y-g(X))^2
+    =\mathbb{E}(Y-\mathbb{E}(Y\mid X))^2,
+\]
+where $g(X)$ ranges over all functions. This implies that conditional mean $(\mathbb{E}(Y\mid X))$ is the best predictor of $Y$.
+
+\begin{pf}
+\begin{align*}
+    \mathbb{E}(Y-g(X))^2
+    &=\mathbb{E}\!\left[
+      \bigl((Y-\mathbb{E}(Y\mid X))-(g(X)-\mathbb{E}(Y\mid X))\bigr)^2
+      \right]\\
+    &=\mathbb{E}[(Y-\mathbb{E}(Y\mid X))^2]
+      +\mathbb{E}[(g(X)-\mathbb{E}(Y\mid X))^2]\\
+    &\qquad
+      -2\mathbb{E}[(Y-\mathbb{E}(Y\mid X))(g(X)-\mathbb{E}(Y\mid X))].
+\end{align*}
+Let
+\[
+    Y-\mathbb{E}(Y\mid X)=\epsilon,
+    \qquad
+    g(X)-\mathbb{E}(Y\mid X)=h(X).
+\]
+Then
+\begin{align*}
+    \mathbb{E}(\epsilon h(X))
+    &=\mathbb{E}\!\left[\mathbb{E}(\epsilon h(X)\mid X)\right]\\
+    &=\mathbb{E}\!\left[h(X)\underbrace{\mathbb{E}(\epsilon\mid X)}_{=0}\right]\\
+    &=0,
+\end{align*}
+so the third term vanishes. Hence,
+\begin{align*}
+    \mathbb{E}(Y-g(X))^2
+    &=\mathbb{E}[(Y-\mathbb{E}(Y\mid X))^2]
+      +\underbrace{\mathbb{E}[(g(X)-\mathbb{E}(Y\mid X))^2]}_{\geq 0}\\
+    &\geq\mathbb{E}[(Y-\mathbb{E}(Y\mid X))^2].
+\end{align*}
+The equality holds when we choose $g(X)=\mathbb{E}(Y\mid X)$. Thus,
+\[
+    \mathbb{E}(Y\mid X)
+    =\argmin_{g(X)}\mathbb{E}[(Y-g(X))^2].
+\]
+\end{pf}
+
+\end{enumerate}
+
+\section{Part II}
+
+The OLS estimator for the coefficient $\beta$ in the linear regression
+$Y=X\beta+\epsilon$ is
+$\widehat{\beta}_{OLS}=(X'X)^{-1}X'Y$.
+$Y$ is an $n\times 1$ vector, $X$ is a $n\times K$ matrix, $\beta$ is a
+$K\times 1$ vector, and $\epsilon$ is an $n\times 1$ vector.
+
+\begin{enumerate}
+
+\item Set up the OLS minimization problem and derive the estimator
+$\widehat{\beta}_{OLS}$.
+
+\begin{pf}
+Define the loss function
+$S(\beta)=\epsilon'\epsilon=\lVert Y-X\beta\rVert^2$,
+where $\lVert\,\cdot\,\rVert$ is a usual 2-norm induced by dot product. Then
+$\widehat{\beta}_{OLS}
+=\argmin_{\beta\in\mathbb{R}^K}S(\beta)$.
+We have
+\begin{align*}
+    \lVert Y-X\beta\rVert^2
+    &=(Y-X\beta)'(Y-X\beta)\\
+    &=Y'Y-Y'X\beta-\beta'X'Y+\beta'X'X\beta\\
+    &=Y'Y-2\beta'X'Y+\beta'X'X\beta,
+\end{align*}
+where $Y'X\beta=\beta'X'Y$ since it is a scalar. The FOC is
+\[
+    \left.\frac{\partial}{\partial\beta}S(\beta)
+    \right|_{\beta=\widehat{\beta}_{OLS}}
+    =-2X'Y+2X'X\widehat{\beta}_{OLS}= 0.
+\]
+Thus, $X'X\widehat{\beta}_{OLS}=X'Y$.\par
+Assume $X'X$ is invertible. Then
+$\widehat{\beta}_{OLS}=(X'X)^{-1}X'Y$.
+\end{pf}
+
+\item Derive the variance of the OLS estimator,
+$\Var(\widehat{\beta}_{OLS}\mid X)$.
+
+\begin{pf}
+Let $\widehat{\beta}=\widehat{\beta}_{OLS}$. Then
+\begin{align*}
+    \widehat{\beta}
+    &=(X'X)^{-1}X'Y\\
+    &=(X'X)^{-1}X'(X\beta+\epsilon)\\
+    &=\beta+(X'X)^{-1}X'\epsilon.
+\end{align*}
+Assume $\mathbb{E}(\epsilon\mid X)=0$,
+$\Var(\epsilon\mid X)=\sigma^2 I_n$,
+and use $\mathbb{E}(\widehat{\beta}_{OLS}\mid X)=\beta$ from part 3. By definition,
+\begin{align*}
+    \Var(\widehat{\beta}_{OLS}\mid X)
+    &=\mathbb{E}\!\left[
+      \bigl(\widehat{\beta}_{OLS}-\mathbb{E}(\widehat{\beta}_{OLS}\mid X)\bigr)
+      \bigl(\widehat{\beta}_{OLS}-\mathbb{E}(\widehat{\beta}_{OLS}\mid X)\bigr)'
+      \mathrel{\Big|}X\right]\\
+    &=\mathbb{E}\!\left[(\widehat{\beta}-\beta)
+      (\widehat{\beta}-\beta)'\mid X\right]\\
+    &=\mathbb{E}\!\left[(X'X)^{-1}X'\epsilon\epsilon'X(X'X)^{-1}
+      \mid X\right]\\
+    &=(X'X)^{-1}X'\mathbb{E}(\epsilon\epsilon'\mid X)X(X'X)^{-1}\\
+    &=\sigma^2(X'X)^{-1}.
+\end{align*}
+Here,
+\[
+    \Var(\epsilon\mid X)
+    =\mathbb{E}\!\left[
+      (\epsilon-\mathbb{E}(\epsilon\mid X))(\epsilon-\mathbb{E}(\epsilon\mid X))'
+      \mid X\right]
+    =\mathbb{E}(\epsilon\epsilon'\mid X).
+\]
+\end{pf}
+
+\item Show the unbiasedness of $\widehat{\beta}_{OLS}$, i.e.,
+$\mathbb{E}(\widehat{\beta}_{OLS}\mid X)=\beta$.
+
+\begin{pf}
+$\widehat{\beta}=\beta+(X'X)^{-1}X'\epsilon$.
+Therefore,
+\begin{align*}
+    \mathbb{E}(\widehat{\beta}\mid X)
+    &=\beta+\mathbb{E}\!\left[(X'X)^{-1}X'\epsilon\mid X\right]\\
+    &=\beta+(X'X)^{-1}X'\mathbb{E}(\epsilon\mid X)
+      &&\text{(pull-out property)}\\
+    &=\beta,
+\end{align*}
+where $\mathbb{E}(\epsilon\mid X)=0$.
+\end{pf}
+
+\item Given that the error term $\epsilon\sim \Normal(0,\sigma^2I)$, write down
+the distribution of $\widehat{\beta}$ conditional on $X$.
+
+\begin{pf}
+Given $\epsilon\sim \Normal(0,\sigma^2I_n)$,
+\begin{align*}
+    \widehat{\beta}-\beta
+    &=(X'X)^{-1}X'\epsilon,\\
+    \widehat{\beta}-\beta\mid X
+    &\sim (X'X)^{-1}X'\Normal(0,\sigma^2I_n)\\
+    &\sim N\!\left(0,
+      \sigma^2(X'X)^{-1}X'X(X'X)^{-1}\right),\\
+    \widehat{\beta}\mid X
+    &\sim N\!\left(\beta,\sigma^2(X'X)^{-1}\right).
+\end{align*}
+\end{pf}
+
+\item Write down the asymptotic distribution of $\widehat{\beta}_{OLS}$.
+
+\begin{pf}
+Assume $\{(\mathbf{x}_i,\epsilon_i)\}_{i=1}^n$ are i.i.d., with
+$\mathbb{E}(\mathbf{x}_i)=\boldsymbol{\mu}$,
+$\Var(\mathbf{x}_i)=\Sigma$, and the finite second moments used below.
+Write
+\[
+    \sqrt{n}(\widehat{\beta}-\beta)
+    =\left(\frac{1}{n}X'X\right)^{-1}
+      \left(\frac{1}{\sqrt{n}}X'\epsilon\right).
+\]
+First,
+\[
+    \frac{1}{n}X'X
+    =\underbrace{\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'}_{Q_n}
+    \xrightarrow{p}
+    \underbrace{\mathbb{E}(\mathbf{x}_i\mathbf{x}_i')}_{Q}
+    \quad\text{by WLLN},
+\]
+where $Q$ is invertible. Let $g(A)=A^{-1}$ be a
+continuous mapping. Then
+\[
+    g(Q_n)\xrightarrow{p}g(Q)
+    \quad\text{by CMT}.
+\]
+Next, consider
+\[
+    \frac{1}{n}X'\epsilon
+    =\frac{1}{n}\sum_{i=1}^n\epsilon_i \mathbf{x}_i
+    =\frac{1}{n}\sum_{i=1}^n \mathbf{z}_i = \overline{\mathbf{z}},
+    \qquad
+    \epsilon_i\in\mathbb{R},\quad \mathbf{x}_i\in\mathbb{R}^K,\quad
+    \mathbf{z}_i\in\mathbb{R}^K.
+\]
+We have
+\[
+    \mathbb{E}(\overline{\mathbf{z}})=\frac{1}{n}\sum_{i=1}^n\mathbb{E}(\epsilon_i \mathbf{x}_i)
+    =\mathbf{0}\in\mathbb{R}^K
+\]
+and
+\[
+    \Var(\overline{\mathbf{z}})
+    =\frac{1}{n^2}\sum_{i=1}^n\Var(\epsilon_i \mathbf{x}_i)
+    =\frac{1}{n^2}\,n\sigma^2\mathbb{E}(\mathbf{x}_i\mathbf{x}_i'),
+\]
+where
+\begin{align*}
+    \Var(\mathbf{x}_i\epsilon_i)
+    &=\mathbb{E}\!\left[
+      \bigl(\mathbf{x}_i\epsilon_i-\mathbb{E}(\mathbf{x}_i\epsilon_i)\bigr)
+      \bigl(\mathbf{x}_i\epsilon_i-\mathbb{E}(\mathbf{x}_i\epsilon_i)\bigr)'
+      \right]\\
+    &=\mathbb{E}(\mathbf{x}_i\epsilon_i\epsilon_i'\mathbf{x}_i')\\
+    &=\mathbb{E}\!\left[\mathbb{E}(\mathbf{x}_i\epsilon_i\epsilon_i'\mathbf{x}_i'\mid \mathbf{x}_i)\right]\\
+    &=\mathbb{E}\!\left[\mathbf{x}_i\mathbb{E}(\epsilon_i\epsilon_i'\mid \mathbf{x}_i)\mathbf{x}_i'\right].
+\end{align*}
+By homoskedasticity,
+\[
+    \mathbb{E}(\epsilon_i\epsilon_i'\mid \mathbf{x}_i)
+    =\mathbb{E}(\epsilon_i^2\mid \mathbf{x}_i)=\sigma^2.
+\]
+Therefore,
+\[
+    \Var(\mathbf{x}_i\epsilon_i)=\sigma^2\mathbb{E}(\mathbf{x}_i\mathbf{x}_i').
+\]
+By CLT,
+\[
+    \frac{1}{\sqrt{n}}X'\epsilon
+    =\sqrt{n}\left(\frac{1}{n}\sum_{i=1}^n \mathbf{z}_i\right)
+    \xrightarrow{d}N\!\left(\mathbf{0},\sigma^2\mathbb{E}(\mathbf{x}_i\mathbf{x}_i')\right)
+    =\Normal(\mathbf{0},\sigma^2Q).
+\]
+Lastly, by Slutsky,
+\[
+\begin{aligned}
+    \sqrt{n}(\widehat{\beta}-\beta)
+    &=\underbrace{\left(\frac{1}{n}X'X\right)^{-1}}_{\xrightarrow{p}Q^{-1}}
+      \underbrace{\left(\frac{1}{\sqrt{n}}X'\epsilon\right)}_{
+        \xrightarrow{d}\Normal(\mathbf{0},\sigma^2Q)}\\
+    &\xrightarrow{d}\Normal(\mathbf{0},\sigma^2Q^{-1}QQ^{-1})
+      =\Normal(\mathbf{0},\sigma^2Q^{-1}).
+\end{aligned}
+\]
+\end{pf}
+
+\item Show $\widehat{\beta}_{OLS}$ is a consistent estimator of $\beta$,
+i.e., $\plim_{n\to\infty}\widehat{\beta}_{OLS}=\beta$.
+
+\begin{pf}
+Assume $\{(\mathbf{x}_i,\epsilon_i)\}_{i=1}^n$ are i.i.d., with
+$\mathbb{E}(\mathbf{x}_i)=\boldsymbol{\mu}$,
+$\Var(\mathbf{x}_i)=\Sigma$, and the finite second moments used below.
+\[
+    \widehat{\beta}
+    =\beta+(X'X)^{-1}X'\epsilon
+    =\beta+\left(\frac{1}{n}X'X\right)^{-1}
+      \left(\frac{1}{n}X'\epsilon\right).
+\]
+By WLLN,
+\[
+    \frac{1}{n}X'X
+    =\underbrace{\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'}_{Q_n}
+    \xrightarrow{p}
+    \underbrace{\mathbb{E}(\mathbf{x}_i\mathbf{x}_i')}_{Q},
+\]
+where $Q$ is positive definite. Also, by WLLN,
+\[
+    \frac{1}{n}X'\epsilon
+    =\frac{1}{n}\sum_{i=1}^n\epsilon_i \mathbf{x}_i
+    \xrightarrow{p}\mathbb{E}(\mathbf{x}_i\epsilon_i),
+\]
+where $\mathbb{E}(\mathbf{x}_i\epsilon_i)=\mathbf{0}$ by assumption. Hence,
+\[
+    \widehat{\beta}-\beta\xrightarrow{p}Q^{-1}\mathbf{0}=\mathbf{0}.
+\]
+Thus, $\widehat{\beta}$ is a consistent estimator of $\beta$.
+\end{pf}
+
+\item Show $S^2=\dfrac{e'e}{n-K}$ is an unbiased estimator of $\sigma^2$,
+i.e., $\mathbb{E}(S^2\mid X)=\sigma^2$.
+
+\begin{pf}
+\begin{align*}
+    \mathbb{E}(S^2\mid X)
+    &=\frac{1}{n-K}\mathbb{E}(e'e\mid X)
+      =\frac{1}{n-K}\sum_{i=1}^n\mathbb{E}(e_i^2\mid X)\\
+    &=\frac{1}{n-K}\sum_{i=1}^n\Var(e_i\mid X)\\
+    &=\frac{1}{n-K}(n-K)\sigma^2
+      =\sigma^2.
+\end{align*}
+
+Note that $\mathbb{E}(\epsilon\mid X)=0
+\Rightarrow \mathbb{E}(e\mid X)=0$.
+\begin{align*}
+    M_X\epsilon
+    &=M_X(y-X\beta)
+      =M_Xy-M_XX\beta
+      =e,\\
+    \mathbb{E}(e\mid X)
+    &=\mathbb{E}(M_X\epsilon\mid X)
+      =M_X\mathbb{E}(\epsilon\mid X)
+      =0.
+\end{align*}
+Also,
+{\footnotesize
+\begin{align*}
+    \Var(e\mid X)
+    &=M_X\Var(y\mid X)M_X'\\
+    &=M_X\Var(X\beta+\epsilon\mid X)M_X'\\
+    &=M_X\bigl[\Var(X\beta\mid X)
+      +\Var(\epsilon\mid X)\bigr]M_X'
+      &&(X\beta\perp\epsilon)\\
+    &=\sigma^2M_XM_X'
+      &&\bigl(\Var(X\beta\mid X)=0,\ 
+          \Var(\epsilon\mid X)=\sigma^2I_n\bigr).
+\end{align*}
+\begin{align*}
+    \therefore\quad \sum_{i=1}^n\Var(e_i\mid X)
+    &=\tr\bigl(\Var(e\mid X)\bigr)
+      =\tr(\sigma^2M_XM_X')\\
+    &=\tr(\sigma^2M_X)
+      &&(M_X\text{ is symmetric and idempotent})\\
+    &=\sigma^2\tr(I-P_X)\\
+    &=\sigma^2\left[n-\tr\bigl(X(X'X)^{-1}X'\bigr)\right]\\
+    &=\sigma^2\left[n-\tr\bigl((X'X)^{-1}X'X\bigr)\right]\\
+    &=\sigma^2(n-K).
+\end{align*}
+}
+\end{pf}
+
+\item If the error term $\epsilon\sim \Normal(0,\sigma^2\Omega)$, where $\Omega$
+is a $n\times n$ symmetric, positive definite matrix, what should be the
+correct variance of $\widehat{\beta}_{OLS}$, i.e.,
+$\Var(\widehat{\beta}_{OLS}\mid X)$?
+
+\begin{pf}
+\begin{align*}
+    \epsilon
+    &\sim \Normal(0,\sigma^2\Omega),\\
+    \widehat{\beta}-\beta\mid X
+    &\sim (X'X)^{-1}X'\Normal(0,\sigma^2\Omega)\\
+    &\sim N\!\left(0,
+      \sigma^2(X'X)^{-1}X'\Omega X(X'X)^{-1}\right),\\
+    \widehat{\beta}\mid X
+    &\sim N\!\left(\beta,
+      \sigma^2(X'X)^{-1}X'\Omega X(X'X)^{-1}\right).
+\end{align*}
+\[
+    \therefore\quad \Var(\widehat{\beta}\mid X)
+    =\sigma^2(X'X)^{-1}X'\Omega X(X'X)^{-1}.
+\]
+\end{pf}
+
+\item We can also motivate the OLS estimator from the idea of best linear
+predictor of $Y$ given $X$. Given that $m(X)=\mathbb{E}(Y\mid X)$ is the best predictor
+of $Y$ among all functions of $X$, and we like to find the best linear
+approximation of $m(X)$ by $X\beta$, where $\beta$ minimizes the mean squared
+prediction error $S(\beta)=\mathbb{E}[(Y-X\beta)^2]$, please solve for the minimizer
+$\beta=\argmin_b S(b)$, and relate it to the OLS estimator,
+$\widehat{\beta}_{OLS}$.
+
+\begin{pf}
+Here $\mathbf{x}_i\in\mathbb{R}^K$ and $Y_i=\mathbf{x}_i'\beta+\epsilon_i$ is the individual-level population regression. We want to show
+\[
+    \beta
+    =\argmin_{b\in\mathbb{R}^K}\mathbb{E}[(\mathbf{x}_i'b-m(\mathbf{x}_i))^2]
+    =\argmin_{b\in\mathbb{R}^K}
+      \underbrace{\mathbb{E}[(Y_i-\mathbf{x}_i'b)^2]}_{S(b)},
+\]
+where $m(\mathbf{x}_i)=\mathbb{E}(Y_i\mid \mathbf{x}_i).$ First,
+\begin{align*}
+    &\mathbb{E}[(Y_i-\mathbf{x}_i'b)^2]
+    =\mathbb{E}\!\left[((Y_i-m(\mathbf{x}_i))-(\mathbf{x}_i'b-m(\mathbf{x}_i)))^2\right]\\
+    &=\mathbb{E}[(Y_i-m(\mathbf{x}_i))^2]+\mathbb{E}[(\mathbf{x}_i'b-m(\mathbf{x}_i))^2]-2\mathbb{E}[(Y_i-m(\mathbf{x}_i))(\mathbf{x}_i'b-m(\mathbf{x}_i))].
+\end{align*}
+Let
+\[
+    e_i:=Y_i-m(\mathbf{x}_i)\qquad\text{(CEF error)}.
+\]
+By construction, $\mathbb{E}(e_i\mid \mathbf{x}_i)=0$, and
+\begin{align*}
+    \mathbb{E}[e_i(\mathbf{x}_i'b-m(\mathbf{x}_i))]
+    &=\mathbb{E}\!\left[\mathbb{E}((\mathbf{x}_i'b-m(\mathbf{x}_i))e_i\mid \mathbf{x}_i)\right]\\
+    &=\mathbb{E}\!\left[(\mathbf{x}_i'b-m(\mathbf{x}_i))\mathbb{E}(e_i\mid \mathbf{x}_i)\right]\\
+    &=0.
+\end{align*}
+The first term is independent of $b$. Therefore,
+\[
+    \argmin_{b\in\mathbb{R}^K}\mathbb{E}[(\mathbf{x}_i'b-m(\mathbf{x}_i))^2]
+    =\argmin_{b\in\mathbb{R}^K}\mathbb{E}[(Y_i-\mathbf{x}_i'b)^2].
+\]
+Now,
+\begin{align*}
+    S(b)
+    &=\mathbb{E}[(Y_i-\mathbf{x}_i'b)'(Y_i-\mathbf{x}_i'b)]\\
+    &=\mathbb{E}(Y_i'Y_i-Y_i'\mathbf{x}_i'b-b'\mathbf{x}_iY_i
+      +b'\mathbf{x}_i\mathbf{x}_i'b)\\
+    &=\mathbb{E}(Y_i'Y_i)-2\mathbb{E}(b'\mathbf{x}_iY_i)
+      +\mathbb{E}(b'\mathbf{x}_i\mathbf{x}_i'b),
+\end{align*}
+where $Y_i'\mathbf{x}_i'b=b'\mathbf{x}_iY_i$ since it is a scalar. Thus,
+\[
+    \left.\frac{\partial}{\partial b}S(b)\right|_{b=\beta}
+    =-2\mathbb{E}(\mathbf{x}_iY_i)+2\mathbb{E}(\mathbf{x}_i\mathbf{x}_i')\beta= 0,
+\]
+and
+\[
+    \beta=[\mathbb{E}(\mathbf{x}_i\mathbf{x}_i')]^{-1}\mathbb{E}(\mathbf{x}_iY_i),
+\]
+which is the coefficient of population regression. Hence, $\mathbf{x}_i'\beta$ is both
+the best linear predictor of $Y_i$ and the best linear approximation of $m(\mathbf{x}_i)$.
+
+Using the sample analogy,
+\begin{align*}
+    \widehat{\beta}
+    &=
+      \left[\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\mathbf{x}_i'\right]^{-1}
+      \left[\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i y_i\right]\\
+    &=(X'X)^{-1}X'Y,
+\end{align*}
+which is exactly $\widehat{\beta}_{OLS}$.
+\end{pf}
+
+\end{enumerate}
+
+\newpage
+
+\section{Part III}
+
+The data matrix is $(Y,X)$ with $\mathbf{X}=[\mathbf{X}_1,\mathbf{X}_2]$.
+Consider the transformed regressor matrix
+$\mathbf{Z}=[\mathbf{X}_1,\mathbf{X}_2-\mathbf{X}_1]$. Suppose you do a least
+square regression of $Y$ on $\mathbf{X}$ and a least square regression of $Y$
+on $\mathbf{Z}$. Let $\widehat{\sigma}^2$ and $\widetilde{\sigma}^2$ denote
+the residual variance estimate from the two regressions. Give a formula
+relating $\widehat{\sigma}^2$ and $\widetilde{\sigma}^2$.
+
+\begin{pf}
+Let $X_1,X_2\in\mathbb{R}^{n\times m}$ and $2m=K$. Write
+\[
+    Z=XT,
+    \qquad
+    X=\begin{bmatrix}
+        X_1{}_{n\times m} & X_2{}_{n\times m}
+    \end{bmatrix}_{n\times K},
+    \qquad
+    T=\begin{bmatrix}
+        I_m & -I_m\\
+        O_m & I_m
+    \end{bmatrix}_{K\times K}.
+\]
+Since $\det(T)=1\neq 0$, $T$ is invertible.
+
+Regress $Y$ on $X$ and obtain
+\[
+    \widehat{e}=Y-X\widehat{\beta},
+    \qquad
+    \frac{1}{n}\widehat{e}'\widehat{e}
+    =\frac{1}{n}\sum_{i=1}^n\widehat{e}_i^2
+    =\widehat{\sigma}^2,
+\]
+where $\displaystyle\sum_i\widehat{e}_i=0$ if $X_1$ contains a constant. Regress $Y$ on
+$Z$ and obtain
+\[
+    \widehat{u}=Y-Z\widehat{\alpha},
+    \qquad
+    \frac{1}{n}\widehat{u}'\widehat{u}
+    =\frac{1}{n}\sum_{i=1}^n\widehat{u}_i^2
+    =\widetilde{\sigma}^2.
+\]
+Moreover,
+\begin{align*}
+    \widehat{\alpha}
+    &=(Z'Z)^{-1}Z'Y\\
+    &=\bigl[(XT)'(XT)\bigr]^{-1}(XT)'Y\\
+    &=(T'X'XT)^{-1}(T'X')Y\\
+    &=T^{-1}(X'X)^{-1}(T')^{-1}T'X'Y\\
+    &=T^{-1}(X'X)^{-1}X'Y\\
+    &=T^{-1}\widehat{\beta}.
+\end{align*}
+It follows that $Z\widehat{\alpha}=XTT^{-1}\widehat{\beta}=X\widehat{\beta}$.
+Therefore,
+\begin{align*}
+    \widetilde{\sigma}^2
+    &=\frac{1}{n}\widehat{u}'\widehat{u}\\
+    &=\frac{1}{n}(Y-Z\widehat{\alpha})'(Y-Z\widehat{\alpha})\\
+    &=\frac{1}{n}(Y-X\widehat{\beta})'(Y-X\widehat{\beta})\\
+    &=\widehat{\sigma}^2.
+\end{align*}
+Hence, $\widehat{\sigma}^2=\widetilde{\sigma}^2$.
+\end{pf}
+
+\newpage
+
+\section{Part IV}
+
+To better understand how the Law of Large Number (LLN) and the Central Limit
+Theorem (CLT) work, we can use the following simulation to demonstrate them.
+
+\begin{enumerate}
+
+\item Generate two sets of independent random samples, $X$ and $Y$. $X$ has
+100 observations and $Y$ has 10,000 observations. Both are from an i.i.d.
+$\chi^2(5)$ distribution. Report the means of $X$ and $Y$. Which is closer to
+the theoretical mean of a $\chi^2(5)$ distribution?
+
+\begin{ansbox}
+\begin{center}
+\begin{tabular}{@{}crr@{}}
+\toprule
+Sample & N & Mean\\
+\midrule
+$X$ & 100 & 4.97989\\
+$Y$ & 10,000 & 5.011697\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+By the WLLN,
+\[
+    \overline{X}_n \xrightarrow{p} \mu,
+    \qquad \mu=\mathbb{E}[X_i]=5,
+\]
+which is exactly the degree of freedom of the $\chi^2(5)$ distribution. The
+sample mean of $Y$ is closer to the theoretical mean because of larger sample size.
+\end{ansbox}
+
+\item To demonstrate the Lindberg-Levy CLT, please generate 1000 sets of
+independent random samples, each has 1000 observations, from an i.i.d.
+$\chi^2(5)$ distribution. First choose one set of the random samples and plot a
+histogram. Do you see a $\chi^2(5)$ distribution? Denote the sample mean of each
+set of random samples as $Z$, and plot the histogram of $Z$. Do you see a normal
+distribution? What are the empirical mean and empirical variance of $Z$? Are
+they close to what CLT predicts?
+
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figure/q4_chisq_sample.pdf}
+\caption{Simulation results for Question IV: One random sample from a
+$\chi^2(5)$ distribution.}
+\label{fig:q4-chisq}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{figure/q4_clt_sample_means.pdf}
+\caption{Simulation results for Question IV: Sample means $Z$ and the
+$\Normal(5,0.01)$ density predicted by the CLT.}
+\label{fig:q4-clt}
+\end{figure}
+
+\begin{ansbox}
+As shown in Figure~\ref{fig:q4-clt}, the empirical mean and empirical variance
+of $Z$ are $4.996229$ and $0.010371290$, respectively. Since
+\[
+    Z=\frac{1}{n}\sum_{i=1}^n X_i,
+\]
+independence gives
+\begin{align*}
+    \mathbb{E}[Z]
+    &=\frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i]
+      =\mu
+      =5,\\
+    \Var(Z)
+    &=\frac{1}{n^2}\Var\!\left(\sum_{i=1}^n X_i\right)
+      =\frac{1}{n^2}\sum_{i=1}^n\Var(X_i)
+      =\frac{n\sigma^2}{n^2}
+      =\frac{10}{1000}
+      =0.01,
+\end{align*}
+where $n=1000$, $\mu=5$, and $\sigma^2=10$ for a $\chi^2(5)$ random variable.
+By the CLT,
+\[
+    \frac{Z-\mu}{\sigma/\sqrt{n}}
+    \xrightarrow{d}\Normal(0,1),
+    \qquad\text{so}\qquad
+    Z\overset{\mathrm{approx.}}{\sim}\Normal(5,0.01),
+\]
+which is consistent with the simulation result.
+\end{ansbox}
+
+\begin{codebox}[R code for Question IV]
+\inputminted[firstline=1,lastline=98,linenos=false,xleftmargin=0.5em]{r}{hw1_code.R}
+\end{codebox}
+
+
+\section{Part V}
+
+This question uses the MROZ data on earnings of married women. Download the
+data directly from NTU COOL. The full file contains 753 women, but \varname{lwage} is
+observed only for the 428 women working in the labor market. Variables used
+below include:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Variable & Definition\\
+\midrule
+\varname{lwage} & Log hourly wage\\
+\varname{educ} & Years of education\\
+\varname{exper}, \varname{expersq} & Labor-market experience and its square\\
+\varname{motheduc}, \varname{fatheduc} & Mother's and father's years of education\\
+\varname{inlf} & Indicator that the woman is in the labor force\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Consider two earnings regressions:
+\begin{align*}
+    \text{Short:}\quad
+    \mathit{lwage}_i
+    &=\beta_0+\beta_1\mathit{educ}_i+u_i,\\
+    \text{Mincer:}\quad
+    \mathit{lwage}_i
+    &=\beta_0+\beta_1\mathit{educ}_i+\beta_2\mathit{exper}_i
+      +\beta_3\mathit{expersq}_i+u_i.
+\end{align*}
+
+\begin{enumerate}
+
+\item The question ``Does education increase earnings?'' can refer to three
+different objectives: describing a conditional association, predicting
+earnings, or estimating a causal effect. For each objective, state what the
+education coefficient or model would represent and what would count as a
+successful analysis.
+
+\begin{ansbox}
+Let us begin with the binary case. Let $D_i=1$ if individual $i$ receives
+education and $D_i=0$ otherwise, and suppose that $\beta_1>0$.
+
+\begin{itemize}
+    \item For conditional association, $\beta_1>0$ means that
+individuals who receive education have higher average log earnings than those
+who do not. A successful descriptive analysis requires the variables,
+especially education, to be measured without substantial error.
+
+    \item When the goal is prediction, the model predicts that a new individual
+with $D_i=1$ will have higher earnings than a counterpart with $D_i=0$. A
+successful analysis produces a small out-of-sample prediction error.
+
+    \item From the perspective of causal inference, we consider a counterfactual
+scenario for the same individual: how much would the individual's earnings
+differ if the individual received education rather than not? A successful
+causal analysis requires a credible identification assumption.
+This requirement arises from the fundamental problem of causal inference: we
+cannot jointly observe both potential outcomes, $Y_i(D_i = 1)$ and $Y_i(D_i = 0)$, for the
+same individual.
+
+    \item In the regressions above, \varname{educ} measures years of education. Thus,
+$\beta_1$ represents the corresponding difference associated with a one-year
+increase in education. Under each objective, the interpretation is analogous
+to that in the binary case.
+\end{itemize}
+
+\end{ansbox}
+
+
+
+\item Estimate the Short and Mincer regressions. Present one table containing
+the coefficients, conventional standard errors, p-values, $R^2$, adjusted
+$R^2$, and sample size. Compare the two regressions and explain why the Mincer
+regression wants to control for experience and experience square.
+
+\begin{ansbox}
+    One potential issue is that education has a direct effect on earnings and also an indirect effect through experience (mediator).
+    The Mincer equation helps us isolate the direct effect of education on earnings, condition on the same work experience (if the model truly captures the causal relationship).
+
+    \begin{center}
+    \begin{tikzpicture}[
+        every node/.style={font=\small},
+        causal node/.style={
+            draw=greenblue,
+            rounded corners=2pt,
+            fill=white,
+            inner xsep=7pt,
+            inner ysep=5pt
+        },
+        direct path/.style={-{Latex[length=2mm]}, thick, greenblue},
+        mediated path/.style={-{Latex[length=2mm]}, thick, asparagus!85!black}
+    ]
+        \node[causal node] (E) at (0,0) {Education};
+        \node[causal node] (M) at (3,-1.35) {Experience};
+        \node[causal node] (Y) at (6,0) {Earnings};
+
+        \draw[direct path] (E) -- node[above, draw=none, fill=none,
+            font=\scriptsize] {direct effect} (Y);
+        \draw[mediated path] (E) -- (M);
+        \draw[mediated path] (M) -- (Y);
+        \node[draw=none, fill=none, font=\scriptsize\itshape,
+            text=asparagus!70!black] at (3,-1.9) {mediated path};
+    \end{tikzpicture}
+    \captionsetup{hypcap=false,width=.9\linewidth}
+    \captionof{figure}{Direct and mediated paths from education to earnings.}
+    \end{center}
+    
+    Moreover, we may expect the effect of experience on earnings to be nonlinear. Older workers tend to have more labor market experience, but their wages might decrease as productivity declines.
+    In this case, the experience--earnings profile is concave, and thus $\beta_3<0.$ 
+\end{ansbox}
+
+
+\begingroup
+\centering
+\begin{tabular}{lcc}
+   \tabularnewline \midrule \midrule
+   Dependent Variable: & \multicolumn{2}{c}{lwage}\\
+   Model:         & (1)            & (2)\\  
+   \midrule
+   \emph{Variables}\\
+   Constant       & -0.1852        & -0.5220$^{***}$\\   
+                  & (0.1852)       & (0.1986)\\   
+                  & [0.3180]       & [0.0089]\\
+   educ           & 0.1086$^{***}$ & 0.1075$^{***}$\\   
+                  & (0.0144)       & (0.0141)\\   
+                  & [$<0.0001$]    & [$<0.0001$]\\
+   exper          &                & 0.0416$^{***}$\\   
+                  &                & (0.0132)\\   
+                  &                & [0.0017]\\
+   expersq        &                & -0.0008$^{**}$\\   
+                  &                & (0.0004)\\   
+                  &                & [0.0397]\\
+   \midrule
+   \emph{Fit statistics}\\
+   Observations   & 428            & 428\\  
+   R$^2$          & 0.11788        & 0.15682\\  
+   Adjusted R$^2$ & 0.11581        & 0.15085\\  
+   \midrule \midrule
+   \multicolumn{3}{l}{\emph{IID standard errors in parentheses; p-values in brackets}}\\
+   \multicolumn{3}{l}{\emph{Signif. Codes: ***: 0.01, **: 0.05, *: 0.1}}\\
+\end{tabular}
+\par\endgroup
+
+
+\item Interpret the education coefficient from the Mincer regression as a
+semi-elasticity. Report both the usual approximation, $100\widehat{\beta}_1$,
+and the exact percentage change, $100[\exp(\widehat{\beta}_1)-1]$.
+
+\begin{ansbox}
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Quantity & Reported value\\
+\midrule
+$100\widehat{\beta}_1$ & $10.749\%$\\
+$100[\exp(\widehat{\beta}_1)-1]$ & $11.34793\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Suppose years of education increase by 1, holding any other else equal. The
+change of log wage is denoted by $\log w_1-\log w_0$. The exact percentage
+change is
+\[
+    g=\frac{w_1-w_0}{w_0}=\frac{w_1}{w_0}-1.
+\]
+Then
+\[
+    \widehat{\beta}_1
+    =\log w_1-\log w_0
+    =\log\!\left(\frac{w_1}{w_0}\right)
+    =\log(1+g),
+\]
+so
+\[
+    100\left(\frac{w_1}{w_0}-1\right)
+    =100[\exp(\widehat{\beta}_1)-1]
+    =\%\Delta w.
+\]
+Let
+\[
+    f(g)=\log(1+g),
+    \qquad
+    f'(g)=\frac{1}{1+g}=1-g+g^2-g^3+g^4-\cdots.
+\]
+The Taylor expansion near $g=0$ gives
+\[
+    f(g)\approx g-\frac{1}{2}g^2+\frac{1}{3}g^3-\frac{1}{4}g^4+\cdots.
+\]
+When $g$ is small,
+\[
+    f(g)=\log(1+g)\approx g.
+\]
+Therefore,
+\[
+    100\widehat{\beta}_1\approx\%\Delta w.
+\]
+\end{ansbox}
+
+\item For the Mincer regression, numerically verify that the OLS normal
+equations
+\[
+    X'e=0
+\]
+hold up to numerical precision. Then verify the Frisch--Waugh--Lovell theorem
+for the education coefficient by residualizing both \varname{lwage} and
+\varname{educ} with respect to the intercept, \varname{exper}, and
+\varname{expersq}.
+
+\begin{ansbox}
+For the OLS normal equations, the numerical result is
+\[
+    X'e=
+    \begin{pmatrix}
+        -7.776002\times10^{-13}\\
+        -2.941647\times10^{-12}\\
+         7.745138\times10^{-12}\\
+         4.402774\times10^{-10}
+    \end{pmatrix},
+\]
+where the entries correspond to the intercept, \varname{educ},
+\varname{exper}, and \varname{expersq}, respectively. Thus, $X'e$ is
+numerically equal to zero up to floating-point precision.
+
+\begingroup
+\centering
+\captionsetup{hypcap=false,width=.9\linewidth}
+\captionof{table}{Frisch--Waugh--Lovell double-residual regression}
+\label{tab:fwl-double-residual}
+\begin{tabular}{lc}
+\tabularnewline \midrule \midrule
+Dependent Variable: & \varname{lwage_resid}\\
+Model: & (1)\\
+\midrule
+\emph{Variables}\\
+constant & $5.6\times10^{-17}$\\
+         & (0.0321)\\
+\varname{educ_resid} & $0.1075^{***}$\\
+                     & (0.0141)\\
+\midrule
+\emph{Fit statistics}\\
+Observations & 428\\
+$R^2$ & 0.11985\\
+Adjusted $R^2$ & 0.11778\\
+\midrule \midrule
+\multicolumn{2}{l}{\emph{IID standard errors in parentheses}}\\
+\multicolumn{2}{l}{\emph{Signif. Codes: ***: 0.01, **: 0.05, *: 0.1}}\\
+\end{tabular}
+\par\endgroup
+\end{ansbox}
+
+\item Define $\text{\varname{educ_months}}=12\times\text{\varname{educ}}$ and re-estimate the
+Mincer regression. Before running it, predict what will happen to the education
+coefficient, its standard error, t-statistic, p-value, fitted values, and $R^2$.
+Verify your predictions.
+
+\begin{ansbox}
+Let $Z=XP$, where $P=\operatorname{diag}(1,12,1,1)$. Then
+$\widetilde{\beta}=P^{-1}\widehat{\beta}$. Let $e_2=(0,1,0,0)'$. Since
+$e_2'P^{-1}=\frac{1}{12}e_2'$, we have
+\[
+    e_2'\widetilde{\beta}=e_2'P^{-1}\widehat{\beta}
+    \quad\Longrightarrow\quad
+    \widetilde{\beta}_1=\frac{1}{12}\widehat{\beta}_1.
+\]
+Also, $Z\widetilde{\beta}=X\widehat{\beta}$, without changing fitted value and
+hence $R^2$.
+
+Let $\widehat{V}_{\widehat{\beta}}=\widehat{\Var}(\widehat{\beta}\mid X)
+=\widehat{\sigma}^2(X'X)^{-1}$ and
+$[\widehat{V}_{\widehat{\beta}}]_{22}
+=e_2'\widehat{V}_{\widehat{\beta}}e_2$. 
+
+Then
+$\widehat{V}_{\widetilde{\beta}}
+=P^{-1}\widehat{V}_{\widehat{\beta}}(P')^{-1}$ and
+\[
+    [\widehat{V}_{\widetilde{\beta}}]_{22}
+    =e_2'P^{-1}\widehat{V}_{\widehat{\beta}}(P')^{-1}e_2
+    =\frac{1}{12^2}e_2'\widehat{V}_{\widehat{\beta}}e_2.
+\]
+Therefore,
+\[
+    \operatorname{se}(\widetilde{\beta}_1)
+    =\sqrt{[\widehat{V}_{\widetilde{\beta}}]_{22}}
+    =\frac{1}{12}\sqrt{[\widehat{V}_{\widehat{\beta}}]_{22}}
+    =\frac{1}{12}\operatorname{se}(\widehat{\beta}_1).
+\]
+Moreover, $H_0:\beta_1=0\Longleftrightarrow
+H_0:\widetilde{\beta}_1=0$, and
+\[
+    t_{\widetilde{\beta}_1}
+    =\frac{\widetilde{\beta}_1}{\operatorname{se}(\widetilde{\beta}_1)}
+    =\frac{\frac{1}{12}\widehat{\beta}_1}
+      {\frac{1}{12}\operatorname{se}(\widehat{\beta}_1)}
+    =t_{\widehat{\beta}_1}.
+\]
+Thus, the t-statistic is the same and hence the p-value is the same.
+
+\noindent\textbf{Numerical check for Question V.5.}
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Statistic & $e_2$: \varname{educ} & $e_3$: \varname{educ_months} & Numerical check\\
+\midrule
+Education coefficient
+    & 0.107490 & 0.008957 & $e_2/e_3=12.000000$\\
+Standard error
+    & 0.014146 & 0.001179 & $e_2/e_3=12.000000$\\
+t-statistic
+    & 7.598333 & 7.598333 & $|\Delta|=9.77\times10^{-14}$\\
+p-value
+    & $1.9399\times10^{-13}$ & $1.9399\times10^{-13}$
+    & $|\Delta|=1.30\times10^{-25}$\\
+Fitted-value range
+    & $[0.323800,1.835632]$ & $[0.323800,1.835632]$
+    & $\max_i|\Delta\widehat{Y}_i|=2.07\times10^{-14}$\\
+$R^2$
+    & 0.156820 & 0.156820 & $|\Delta|=4.44\times10^{-16}$\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{ansbox}
+
+\item Conduct a causal audit of the Mincer regression.
+
+\begin{enumerate}
+
+\item Draw a causal diagram in which unobserved ability affects both education
+and wages. Predict the direction of omitted-variable bias if ability raises
+both variables.
+
+\begin{ansbox}
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={font=\small},
+    causal node/.style={draw=greenblue, rounded corners=2pt, fill=white,
+        inner xsep=7pt, inner ysep=5pt},
+    causal edge/.style={-{Latex[length=2mm]}, thick, greenblue}
+]
+    \node[causal node] (A) at (3,1.6) {ability $(A)$};
+    \node[causal node] (D) at (0,0) {education $(D)$};
+    \node[causal node] (Y) at (6,0) {wage $(Y)$};
+
+    \draw[causal edge] (A) -- node[above left, draw=none, fill=none] {$+$} (D);
+    \draw[causal edge] (A) -- node[above right, draw=none, fill=none] {$+$} (Y);
+    \draw[causal edge] (D) -- (Y);
+\end{tikzpicture}
+\end{center}
+
+Suppose the structural model takes the following form:
+\[
+    Y_i=\beta_1D_i+W_i'\gamma+u_i,
+    \qquad
+    W_i=(1,Z_i,Z_i^2)',
+    \qquad
+    u_i=\phi A_i+\nu_i,
+\]
+where $Y_i$ is log earnings, $D_i$ is years of education, $Z_i$ is labor-market
+experience, and $W_i$ is the vector containing the intercept, experience, and
+experience squared. Also, $A_i$ is unobserved ability, $u_i$ is the composite
+structural error, and $\nu_i$ is the remaining disturbance. Assume $(D_i,W_i,A_i)\ind\nu_i$.
+
+We use the single-residual form, population version of the
+Frisch--Waugh--Lovell theorem. First, regress $D_i$ on $W_i$ in the population:
+\[
+    D_i=\mathscr{P}(D_i\mid W_i)+\widetilde{D}_i.
+\]
+Here $\mathscr{P}(D_i\mid W_i)$ is the population linear projection of $D_i$
+on $W_i$, and $\widetilde{D}_i$ is the residualized education variable. The
+population normal equations imply $\mathbb{E}(\widetilde{D}_iW_i')=0$.
+Moreover,
+\begin{align*}
+    \mathbb{E}(\widetilde{D}_iD_i)
+    &=\mathbb{E}\!\left[\widetilde{D}_i
+      \bigl(\mathscr{P}(D_i\mid W_i)+\widetilde{D}_i\bigr)\right]\\
+    &=\mathbb{E}(\widetilde{D}_i^2).
+\end{align*}
+Because $W_i$ contains an intercept, $\mathbb{E}(\widetilde{D}_i)=0$, so
+$\Cov(\widetilde{D}_i,D_i)=\Var(\widetilde{D}_i)$.
+
+Next, regress $Y_i$ on $\widetilde{D}_i$ in the population, which is a simple
+linear regression. Its slope $\widetilde{\beta}_1$ is
+\begin{align*}
+    \widetilde{\beta}_1
+    &=\frac{\Cov(\widetilde{D}_i,Y_i)}{\Var(\widetilde{D}_i)}\\
+    &=\frac{\Cov\!\left(\widetilde{D}_i,
+      \beta_1D_i+W_i'\gamma+\phi A_i+\nu_i\right)}
+      {\Var(\widetilde{D}_i)}\\
+    &=\beta_1+
+      \frac{\phi\Cov(\widetilde{D}_i,A_i)}
+      {\Var(\widetilde{D}_i)},
+\end{align*}
+where $\Cov(\widetilde{D}_i,\nu_i)=0$ follows from
+$(D_i,W_i,A_i)\ind\nu_i$. Thus, if
+\[
+    \phi>0,
+    \qquad
+    \Cov(\widetilde{D}_i,A_i)>0,
+\]
+then
+\[
+    \widetilde{\beta}_1>\beta_1.
+\]
+The equation cannot uncover $\beta_1$ but only obtain
+$\widetilde{\beta}_1$, and this overestimates the effect of education on
+earnings.
+\end{ansbox}
+
+\item Explain why neither a high $R^2$ nor a small p-value resolves this
+problem.
+
+\begin{ansbox}
+    $R^2$ measures goodness of fit (of the model) and the p-value provides statistics significance, but neither can address endogeneity if our model is not correctly specified.
+\end{ansbox}
+
+\item Explain the additional sample-selection concern created by observing
+wages only for working women.
+
+\begin{ansbox}
+This is a classical sample selection problem. 
+Let $Y_i^*$ denote the latent log wage offer and let $S_i$ indicate whether
+woman $i$ works. A simple Heckman selection model is
+\begin{align*}
+    Y_i^* &= X_i'\beta+\varepsilon_i,
+        &&\text{(wage equation)},\\
+    S_i^* &= Z_i'\gamma+\nu_i,
+        &&\text{(selection equation)},\\
+    S_i &= \mathbf{1}\{S_i^*>0\}.
+\end{align*}
+The wage $Y_i=Y_i^*$ is observed only if $S_i=1$.
+Here $X_i$ contains the Mincer regressors and $Z_i=(X_i,W_i)$ may also
+contain an exclusion variable $W_i$ that affects labor-force participation
+but does not directly affect the wage offer.
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={font=\small},
+    causal node/.style={circle, draw=greenblue, semithick, fill=white,
+        minimum size=8mm, inner sep=1pt},
+    latent node/.style={causal node, dashed, draw=asparagus!80!black},
+    causal edge/.style={-{Latex[length=2mm]}, semithick},
+    node label/.style={draw=none, fill=none, font=\scriptsize, align=center}
+]
+    \node[causal node] (X) at (0,1.25) {$X$};
+    \node[causal node] (W) at (0,-1.25) {$W$};
+    \node[causal node, fill=greenblue!8] (S) at (3,0) {$S$};
+    \node[latent node] (U) at (3,-1.65) {$U$};
+    \node[causal node] (Y) at (6,1.25) {$Y^*$};
+
+    \draw[causal edge] (X) -- (Y);
+    \draw[causal edge] (X) -- (S);
+    \draw[causal edge] (W) -- (S);
+    \draw[causal edge] (U) -- (S);
+    \draw[causal edge] (U) -- (Y);
+
+    \node[node label, above=1mm of X] {wage\\regressors};
+    \node[node label, below=1mm of W] {exclusion\\variable};
+    \node[node label, above=1mm of S] {works};
+    \node[node label, below=1mm of U] {unobserved\\factors};
+    \node[node label, above=1mm of Y] {latent wage\\offer};
+\end{tikzpicture}
+\captionsetup{hypcap=false,width=.92\linewidth}
+\captionof{figure}{Sample selection: $Y_i^*$ is observed only when $S_i=1$.}
+\end{center}
+
+In general, unobserved factors $U$ may affect wage and selection equation simultaneously. If we regress $Y$ on $X$ and other control variables without $U$, then omitted variable bias still occurs.
+\end{ansbox}
+
+\item Name one research design that could make a causal interpretation
+\linebreak more credible and state its key identifying idea.
+
+\begin{ansbox}
+    For (a), we can use an instrumental variable (IV) to isolate the effect of
+    education ($D$) on job earnings ($Y$). Suppose that the distance from an
+    individual's home to the nearest college ($Z$) is a valid IV. It should
+    satisfy:
+    \begin{enumerate}
+        \item Relevance assumption: $\Cov(Z,D)\ne 0.$ That is, the instrument
+        induces exogenous variation in the treatment.
+        \item Exclusion assumption: $\Cov(Z,u)=0.$ That is, the instrument
+        cannot affect the outcome through channels other than the treatment.
+    \end{enumerate}
+
+    For (c), we can use the Heckman control-function approach. It relies on:
+    \begin{enumerate}
+        \item Joint normality: the wage and selection errors
+        $(\varepsilon_i,\nu_i)$ are jointly normal conditional on the
+        covariates.
+        \item Exclusion restriction: there is a variable $W_i$ that affects
+        labor-force participation but does not directly affect the wage offer.
+    \end{enumerate}
+    We first estimate the selection equation by probit and then include the
+    estimated inverse Mills ratio as a control function in the wage equation.
+    It controls for the part of the wage error associated with nonrandom
+    selection into work.
+\end{ansbox}
+
+
+\end{enumerate}
+
+\end{enumerate}
+
+\par\vspace{2\baselineskip}
+
+\begin{codebox}[R code for Question V]
+\inputminted[firstline=102,lastline=183,linenos=false,xleftmargin=0.5em]{r}{hw1_code.r}
+\end{codebox}
+
+\section*{AI-use Disclosure}
+\noindent\textit{This AI-use disclosure was itself generated by AI and reviewed by the author.}
+\begin{enumerate}[leftmargin=*,itemsep=0.3em,topsep=0.4em]
+    \item For I--III, I first completed the problems by hand and used AI to
+    convert my handwritten solutions into \LaTeX. AI also reviewed technical
+    details and wrote out several proofs beyond the assignment's scope in
+    analysis, linear algebra, and statistics; I had proved these results
+    myself before.
+
+    \item For the coding in IV--V, I drafted the code (20\%), and AI completed
+    the remaining portion. I then ran the code myself to examine the graphical
+    and numerical results and asked AI to report those results in \LaTeX.
+
+    \item For the explanations and derivations in IV--V, I typed the initial
+    text and used AI for grammar checking and some algebraic guidance (e.g.,
+    IV.3--IV.4). For V.6(a), AI identified an error in my initial
+    omitted-variable-bias derivation, which I corrected using the population
+    Frisch--Waugh--Lovell theorem. I also discussed advanced econometric
+    concepts, including Heckman selection, with AI. I substantially revised
+    any AI-generated prose that changed my intended reasoning or
+    interpretation, so the final arguments remained my own.
+\end{enumerate}
+
+\appendix
+\section*{Appendix}
+
+\subsection*{Alternative Proof for I.4}
+
+\begin{pf}
+\begin{align*}
+    \Var(Y\mid X)
+    &=\mathbb{E}(Y^2\mid X)-[\mathbb{E}(Y\mid X)]^2
+      &&\text{(by definition)},\\
+    \mathbb{E}[\Var(Y\mid X)]
+    &=\mathbb{E}\!\left[\mathbb{E}(Y^2\mid X)\right]
+      -\mathbb{E}\!\left[[\mathbb{E}(Y\mid X)]^2\right]\\
+    &=\mathbb{E}(Y^2)-\mathbb{E}[(g(X))^2]
+      &&\text{($\ast\!\ast\!\ast$)}
+\end{align*}
+Also,
+\begin{align*}
+    \Var(Y)
+    &=\mathbb{E}(Y^2)-[\mathbb{E}(Y)]^2
+      &&\text{(by definition)}\\
+    &=\mathbb{E}[\Var(Y\mid X)]+\mathbb{E}[(g(X))^2]-[\mathbb{E}(Y)]^2
+      &&\text{(by $(\ast\!\ast\!\ast)$)}\\
+    &=\mathbb{E}[\Var(Y\mid X)]+\mathbb{E}[(g(X))^2]
+      -\left[\mathbb{E}\!\left[\mathbb{E}(Y\mid X)\right]\right]^2\\
+    &=\mathbb{E}[\Var(Y\mid X)]+\mathbb{E}[(g(X))^2]-[\mathbb{E}(g(X))]^2\\
+    &=\mathbb{E}[\Var(Y\mid X)]+\Var(g(X))\\
+    &=\mathbb{E}[\Var(Y\mid X)]+\Var(\mathbb{E}(Y\mid X)).
+\end{align*}
+\end{pf}
+
+\subsection*{Alternative Proof for I.7}
+
+\begin{pf}
+Let
+\begin{align*}
+    W_1 &=\sum_{i=1}^n\left(\frac{X_i-\mu}{\sigma}\right)^2,\\
+    W_2 &=\left(\frac{\overline{X}-\mu}{\sigma/\sqrt{n}}\right)^2,\\
+    W_3 &=\frac{1}{\sigma^2}\sum_{i=1}^n(X_i-\overline{X})^2.
+\end{align*}
+Then $W_1=W_2+W_3$. Given $\{X_i\}_{i=1}^n\iid \Normal(\mu,\sigma^2)$, for $W_1$, let
+\[
+    Z_i=\frac{X_i-\mu}{\sigma}.
+\]
+Then $\{Z_i\}_{i=1}^n\iid \Normal(0,1)$, $\{Z_i^2\}_{i=1}^n\iid\chi^2(1)$, and
+\[
+    \sum_{i=1}^n Z_i^2\sim\chi^2(n).
+\]
+For $W_2$,
+\[
+    \overline{X}\sim N\!\left(\mu,\frac{\sigma^2}{n}\right),
+    \qquad
+    \frac{\overline{X}-\mu}{\sigma/\sqrt{n}}\sim \Normal(0,1),
+    \qquad
+    \left(\frac{\overline{X}-\mu}{\sigma/\sqrt{n}}\right)^2\sim\chi^2(1).
+\]
+Define
+\[
+    h(X_1,X_2,\ldots,X_n)=\sum_{i=1}^n(X_i-\overline{X})^2.
+\]
+Fix a constant $c\in\mathbb{R}$. Then
+\[
+    \overline{X+c}
+    =\frac{1}{n}\sum_{i=1}^n(X_i+c)
+    =\overline{X}+c,
+\]
+and
+\begin{align*}
+    h(X_1+c,X_2+c,\ldots,X_n+c)
+    &=\sum_{i=1}^n\bigl(X_i+c-(\overline{X}+c)\bigr)^2\\
+    &=h(X_1,X_2,\ldots,X_n),
+\end{align*}
+so $h$ is translation invariant. By Daly's theorem,
+\[
+    \overline{X}\ind h(X_1,\ldots,X_n).
+\]
+By the theorem on independence under measurable transformations,\footnote{Define
+$a(u)=\bigl((u-\mu)/(\sigma/\sqrt{n})\bigr)^2$ and $b(v)=v/\sigma^2$.
+Both functions are continuous and hence Borel-measurable. Moreover,
+$W_2=a(\overline{X})$ and $W_3=b(h(X_1,\ldots,X_n))$.}
+\[
+    W_2\ind W_3.
+\]
+Since
+\[
+    W_3=W_1-W_2
+    \quad\Longrightarrow\quad
+    W_1=W_2+W_3,
+\]
+$W_2\ind W_3$, and
+\[
+    M_{W_2}(t)=\left(\frac{1}{1-2t}\right)^{1/2},
+    \qquad
+    M_{W_1}(t)=\left(\frac{1}{1-2t}\right)^{n/2},
+\]
+By the product-rule theorem for MGFs,
+\[
+    M_{W_1}(t)=M_{W_2}(t)M_{W_3}(t).
+\]
+Thus,
+\[
+    \left(\frac{1}{1-2t}\right)^{n/2}
+    =\left(\frac{1}{1-2t}\right)^{1/2}M_{W_3}(t),
+\]
+and hence
+\[
+    M_{W_3}(t)=\left(\frac{1}{1-2t}\right)^{(n-1)/2}.
+\]
+By the uniqueness of MGFs,
+\[
+    W_3\sim\chi^2(n-1).
+\]
+\end{pf}
+
+\medskip
+\noindent\textbf{Theorems used in the proof.}
+
+\begin{thmbox}[Independence under Measurable Transformations]
+Let $U$ and $V$ be independent random variables, written $U\ind V$, and let
+$f$ and $g$ be Borel-measurable functions. Then
+\[
+    f(U)\ind g(V).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+For any Borel sets $A$ and $B$, measurability of $f$ and $g$ gives
+\begin{align*}
+    \Pr\bigl(f(U)\in A,\,g(V)\in B\bigr)
+    &=\Pr\bigl(U\in f^{-1}(A),\,V\in g^{-1}(B)\bigr)\\
+    &=\Pr\bigl(U\in f^{-1}(A)\bigr)
+      \Pr\bigl(V\in g^{-1}(B)\bigr)\\
+    &=\Pr\bigl(f(U)\in A\bigr)\Pr\bigl(g(V)\in B\bigr).
+\end{align*}
+Hence $f(U)\ind g(V)$.
+\end{pfbox}
+
+\begin{thmbox}[Daly]
+Let $X_1,\ldots,X_n\iid \Normal(\mu,\sigma^2)$ and
+$\overline{X}=n^{-1}\displaystyle\sum_{i=1}^nX_i$. If a Borel-measurable function
+$h:\mathbb{R}^n\to\mathbb{R}$ is translation invariant, meaning that
+\[
+    h(x_1+c,\ldots,x_n+c)=h(x_1,\ldots,x_n)
+    \quad\text{for every }c\in\mathbb{R},
+\]
+then
+\[
+    \overline{X}\ind h(X_1,\ldots,X_n).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+Let $R_i=X_i-\overline{X}$. Since $\overline{X},R_1,\ldots,R_n$ are linear
+combinations of independent normal random variables,
+$(\overline{X},R_1,\ldots,R_n)$ is jointly normal. For each $i$,
+\begin{align*}
+    \Cov(\overline{X},X_i)
+    &=\frac{1}{n}\sum_{j=1}^n\Cov(X_j,X_i)\\
+    &=\frac{1}{n}\Cov(X_i,X_i)
+      \rlap{\quad\text{(only $j=i$ survives)}}\\
+    &=\frac{\sigma^2}{n}.
+    \intertext{Therefore,}
+    \Cov(\overline{X},R_i)
+    &=\Cov(\overline{X},X_i)-\Var(\overline{X})\\
+    &=\frac{\sigma^2}{n}-\frac{\sigma^2}{n}=0.
+\end{align*}
+\begin{sloppypar}
+For jointly normal random variables, zero covariance implies independence.
+Thus $\overline{X}\ind(R_1,\ldots,R_n)$.
+\end{sloppypar}
+
+Now fix any realization $(x_1,\ldots,x_n)$, and let
+$\overline{x}=n^{-1}\displaystyle\sum_{i=1}^n x_i$. Because translation invariance holds
+for every constant $c$, we may set $c=-\overline{x}$ to obtain
+\[
+    h(x_1,\ldots,x_n)
+    =h(x_1-\overline{x},\ldots,x_n-\overline{x}).
+\]
+Consequently,
+\[
+    h(X_1,\ldots,X_n)=h(R_1,\ldots,R_n),
+\]
+so $h(X_1,\ldots,X_n)$ is a measurable function of the residual vector only.
+The theorem on independence under measurable transformations now gives
+\[
+    \overline{X}\ind h(X_1,\ldots,X_n).
+\]
+\end{pfbox}
+
+\begin{thmbox}[Product Rule for MGFs]
+If $U\ind V$ and their MGFs exist in a neighborhood of zero, then
+\[
+    M_{U+V}(t)=M_U(t)M_V(t).
+\]
+\end{thmbox}
+
+\begin{pfbox}
+By independence,
+\[
+    M_{U+V}(t)
+    =\mathbb{E}\!\left[e^{t(U+V)}\right]
+    =\mathbb{E}\!\left[e^{tU}e^{tV}\right]
+    =\mathbb{E}\!\left[e^{tU}\right]\mathbb{E}\!\left[e^{tV}\right]
+    =M_U(t)M_V(t).
+\]
+\end{pfbox}
+
+\begin{thmbox}[Uniqueness of MGFs]
+If the MGFs of $U$ and $V$ exist and agree on an open interval containing
+zero, then $U$ and $V$ have the same distribution.
+\end{thmbox}
+
+\begin{pfbox}
+A rigorous proof is beyond the scope of this course. It requires tools from
+complex analysis (analytic functions and the identity theorem),
+measure-theoretic probability (exponential integrability and differentiation
+under the expectation), and Fourier analysis (the uniqueness of characteristic
+functions).
+\end{pfbox}
+
+\subsection*{Student's $t$ Distribution}
+\begin{thmbox}
+If $Z\sim \Normal(0,1)$, $V\sim\chi^2(\nu)$, and $Z\ind V$, then
+\[
+    \frac{Z}{\sqrt{V/\nu}}\sim t(\nu).
+\]
+In particular,
+\[
+    \frac{\Normal(0,1)}{\sqrt{\chi^2(n-1)/(n-1)}}\sim t(n-1),
+\]
+provided that the random variables in the numerator and denominator are
+independent.
+\end{thmbox}
+
+\begin{pfbox}
+Let $T=Z/\sqrt{V/\nu}$. Conditional on $V=v$,
+\[
+    f_{T\mid V}(t\mid v)
+    =\sqrt{\frac{v}{\nu}}\,
+      \frac{1}{\sqrt{2\pi}}
+      \exp\!\left(-\frac{t^2v}{2\nu}\right).
+\]
+By independence and the density of $V\sim\chi^2(\nu)$,
+\begin{align*}
+    f_T(t)
+    &=\int_0^\infty f_{T\mid V}(t\mid v)f_V(v)\,dv\\
+    &=\frac{1}{\sqrt{\nu\pi}\,2^{(\nu+1)/2}\Gamma(\nu/2)}
+      \int_0^\infty
+      v^{(\nu+1)/2-1}
+      \exp\!\left[-\frac{v}{2}\left(1+\frac{t^2}{\nu}\right)\right]dv\\
+    &=\frac{\Gamma((\nu+1)/2)}{\sqrt{\nu\pi}\,\Gamma(\nu/2)}
+      \left(1+\frac{t^2}{\nu}\right)^{-(\nu+1)/2}.
+\end{align*}
+This is the density of a Student's $t$ random variable with $\nu$ degrees of
+freedom. Therefore, $T\sim t(\nu)$.
+\end{pfbox}
+
+\end{document}

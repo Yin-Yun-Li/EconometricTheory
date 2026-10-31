@@ -1,0 +1,4 @@
+[submodule "templates/econometrica"]
+	path = templates/econometrica
+	url = https://github.com/vtex-soft/texsupport.econometricsociety-ecta.git
+	ignore = untracked

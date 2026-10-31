@@ -1,0 +1,559 @@
+\section{Generalized Least Squares}
+
+\subsection{Coefficient Estimator and Its Properties}
+
+Suppose the linear model is
+\begin{equation}
+\label{eq:gls-model}
+    \mathbf{y}=\mathbf{X}\boldsymbol{\beta}+\boldsymbol{\varepsilon},
+    \quad
+    \E(\boldsymbol{\varepsilon}\mid \mathbf{X})=0,
+    \quad
+    \Var(\boldsymbol{\varepsilon}\mid \mathbf{X})=\sigma^2\boldsymbol{\Omega},
+\end{equation}
+where $\boldsymbol{\Omega}$ is symmetric and positive definite. Weighted least squares is
+the special case $\boldsymbol{\Omega}=\operatorname{diag}(\omega_1,\ldots,\omega_n)$.
+
+The OLS estimator remains conditionally unbiased under
+equation~\eqref{eq:gls-model}, and its conditional covariance matrix is
+\begin{equation}
+\label{eq:ols-covariance-general-omega}
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}\mid \mathbf{X})
+    =\sigma^2(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega} \mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}.
+\end{equation}
+\begin{thmbox}
+Under diagonal $\boldsymbol{\Omega}$, independent sampling, and the usual moment
+conditions,
+\begin{equation}
+\label{eq:ols-asymptotic-heteroskedastic}
+    \sqrt n(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}-\boldsymbol{\beta})
+    \cd
+    \mathcal N\!\left(0,\sigma^2\mathbf{Q}^{-1}\mathbf{Q}^*\mathbf{Q}^{-1}\right),
+\end{equation}
+where $\mathbf{Q}=\E(\mathbf{x}_i\mathbf{x}_i')$ and $\mathbf{Q}^*=\E(\omega_i \mathbf{x}_i\mathbf{x}_i')$.
+\end{thmbox}
+
+\begin{pfbox}
+We have
+\[
+    \sqrt n(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}-\boldsymbol{\beta})
+    =\left(\frac{\mathbf{X}'\mathbf{X}}{n}\right)^{-1}
+      \left(\frac{\mathbf{X}'\boldsymbol{\varepsilon}}{\sqrt n}\right).
+\]
+Let
+\[
+    \overline{\mathbf{z}}=\frac{1}{n}\mathbf{X}'\boldsymbol{\varepsilon}
+    =\frac{1}{n}\sum_{i=1}^n \mathbf{x}_i\varepsilon_i.
+\]
+Then $\E(\overline{\mathbf{z}})=0$ by assumption, and
+\begin{align*}
+    \Var(\overline{\mathbf{z}})
+    &=\frac{1}{n^2}\sum_{i=1}^n
+      \Var(\mathbf{x}_i\varepsilon_i)\\
+    &=\frac{1}{n^2}\sum_{i=1}^n
+      \E\!\left[(\mathbf{x}_i\varepsilon_i)(\mathbf{x}_i\varepsilon_i)'\right]\\
+    &=\frac{1}{n^2}\sum_{i=1}^n
+      \E\!\left[\mathbf{x}_i\E(\varepsilon_i^2\mid \mathbf{x}_i)\mathbf{x}_i'\right]\\
+    &=\frac{\sigma^2}{n^2}\sum_{i=1}^n
+      \E(\omega_i \mathbf{x}_i\mathbf{x}_i')
+      =\frac{\sigma^2}{n}\mathbf{Q}^*,
+\end{align*}
+where $\mathbf{Q}^*=\E(\mathbf{x}_i\omega_i\mathbf{x}_i')$. By CLT,
+\[
+    \sqrt n\,\overline{\mathbf{z}}
+    \cd\mathcal N(0,\sigma^2\mathbf{Q}^*).
+\]
+By WLLN, CMT, and Slutsky,
+\[
+    \sqrt n(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}-\boldsymbol{\beta})
+    \cd\mathcal N(0,\sigma^2\mathbf{Q}^{-1}\mathbf{Q}^*\mathbf{Q}^{-1}).
+\]
+In particular, if $\omega_i=1$ for all $i$, then $\mathbf{Q}^*=\mathbf{Q}$ and
+\[
+    \sqrt n(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}-\boldsymbol{\beta})
+    \cd\mathcal N(0,\sigma^2\mathbf{Q}^{-1}),
+\]
+which degenerates to the homoskedastic case.
+\end{pfbox}
+
+For general positive-definite $\boldsymbol{\Omega}$, use its spectral decomposition
+$\boldsymbol{\Omega}=\mathbf{U}\boldsymbol{\Lambda}\mathbf{U}'$, where $\mathbf{U}$ is orthogonal and $\boldsymbol{\Lambda}$ is diagonal with
+positive entries. Let
+\begin{equation}
+\label{eq:gls-whitening-matrix}
+    \mathbf{H}=\boldsymbol{\Lambda}^{-1/2}\mathbf{U}',
+    \quad \mathbf{H}'\mathbf{H}=\boldsymbol{\Omega}^{-1}.
+\end{equation}
+Premultiplying equation~\eqref{eq:gls-model} by $\mathbf{H}$ gives
+\[
+    \mathbf{y}^*=\mathbf{H}\mathbf{y}=\mathbf{X}^*\boldsymbol{\beta}+\boldsymbol{\varepsilon}^*,
+    \quad \mathbf{X}^*=\mathbf{H}\mathbf{X},
+    \quad \boldsymbol{\varepsilon}^*=\mathbf{H}\boldsymbol{\varepsilon},
+\]
+with
+\[
+    \E(\boldsymbol{\varepsilon}^*\boldsymbol{\varepsilon}^{*'}\mid \mathbf{X})
+    =\sigma^2\mathbf{H}\boldsymbol{\Omega} \mathbf{H}'=\sigma^2\mathbf{I}_n.
+\]
+OLS applied to the transformed model yields the GLS estimator
+\begin{equation}
+\label{eq:gls-estimator}
+    \widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}
+    =(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{y}.
+\end{equation}
+Since
+\[
+    \widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}-\boldsymbol{\beta}
+    =(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega}^{-1}\boldsymbol{\varepsilon},
+\]
+its conditional covariance matrix is
+\begin{align*}
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}\mid \mathbf{X})
+    &=(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\mathbf{X}'\boldsymbol{\Omega}^{-1}
+      (\sigma^2\boldsymbol{\Omega})
+      \boldsymbol{\Omega}^{-1}\mathbf{X}(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}\\
+    &=\sigma^2(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}.
+\end{align*}
+
+\begin{thmbox}
+Under equation~\eqref{eq:gls-model},
+\begin{align*}
+    \E(\widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}\mid \mathbf{X})&=\boldsymbol{\beta},\\
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}\mid \mathbf{X})
+    &=\sigma^2(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}.
+\end{align*}
+Moreover, applying the Gauss--Markov theorem to the transformed model gives
+\[
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}\mid \mathbf{X})
+    -\Var(\widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}\mid \mathbf{X})\succeq0.
+\]
+\end{thmbox}
+
+\subsubsection{An Alternative Way to Interpret GLS}
+
+$\boldsymbol{\Omega}^{-1}$ is positive definite, so the associated bilinear form is an
+inner product:
+\[
+    \innerproduct{\mathbf{v}}{\mathbf{w}}_{\boldsymbol{\Omega}^{-1}}=\mathbf{v}'\boldsymbol{\Omega}^{-1}\mathbf{w},
+    \quad
+    \norm{\mathbf{v}}_{\boldsymbol{\Omega}^{-1}}^2
+    =\mathbf{v}'\boldsymbol{\Omega}^{-1}\mathbf{v}
+    \equiv q_{\boldsymbol{\Omega}^{-1}}(\mathbf{v}).
+\]
+
+Fact: $\boldsymbol{\Omega}^{-1}=\mathbf{H}'\mathbf{H}$ for some $\mathbf{H}\in GL(n)$. Thus
+\[
+    \norm{\mathbf{v}}_{\boldsymbol{\Omega}^{-1}}^2
+    =\mathbf{v}'\boldsymbol{\Omega}^{-1}\mathbf{v}
+    =\mathbf{v}'\mathbf{H}'\mathbf{H}\mathbf{v}
+    =\norm{\mathbf{H}\mathbf{v}}_2^2.
+\]
+Hence, GLS means
+\begin{equation}
+\label{eq:gls-weighted-projection}
+    \min_{\boldsymbol{\beta}}\norm{\mathbf{y}-\mathbf{X}\boldsymbol{\beta}}_{\boldsymbol{\Omega}^{-1}}^2
+    =\min_{\boldsymbol{\beta}}\norm{\mathbf{H}\mathbf{y}-\mathbf{H}\mathbf{X}\boldsymbol{\beta}}_2^2.
+\end{equation}
+
+Diagonalize $q_{\boldsymbol{\Omega}^{-1}}(\mathbf{v})$ by completing square. For some basis
+$\{\mathbf{u}_1,\mathbf{u}_2,\ldots,\mathbf{u}_n\}$,
+\[
+    q_{\boldsymbol{\Omega}^{-1}}(\mathbf{v})=\sum_{i=1}^n\alpha_i x_i^2,
+    \quad
+    \mathbf{v}=\sum_{i=1}^n x_i \mathbf{u}_i.
+\]
+We know that
+\[
+    \begin{pmatrix}
+        x_1\\ x_2\\ \vdots\\ x_n
+    \end{pmatrix}
+    =\mathbf{Q}
+    \begin{pmatrix}
+        v_1\\ v_2\\ \vdots\\ v_n
+    \end{pmatrix},
+    \quad
+    \mathbf{D}=\operatorname{diag}(\alpha_1,\alpha_2,\ldots,\alpha_n),
+\]
+where $\mathbf{Q}$ is the change-of-coordinate matrix. Therefore,
+\begin{align*}
+    q_{\boldsymbol{\Omega}^{-1}}(\mathbf{v})
+    &=\mathbf{x}'\mathbf{D}\mathbf{x}
+      =(\mathbf{Q}\mathbf{v})'\mathbf{D}(\mathbf{Q}\mathbf{v})\\
+    &=\mathbf{v}'\mathbf{Q}'\mathbf{D}\mathbf{Q}\mathbf{v}.
+\end{align*}
+Choose $\mathbf{H}=\mathbf{D}^{1/2}\mathbf{Q}$; then $\mathbf{H}'\mathbf{H}=\boldsymbol{\Omega}^{-1}$.
+
+In particular, let
+\[
+    [\mathbf{v}]_S
+    =\underbrace{(\mathbf{u}_1,\mathbf{u}_2,\ldots,\mathbf{u}_n)}_{\mathbf{U}}[\mathbf{v}]_{S'},
+    \quad
+    S=\{\mathbf{e}_1,\mathbf{e}_2,\ldots,\mathbf{e}_n\},
+    \quad
+    S'=\{\mathbf{u}_1,\mathbf{u}_2,\ldots,\mathbf{u}_n\}.
+\]
+$S$ and $S'$ are ONBs if and only if $\mathbf{U}$ is unitary. Hence
+$\mathbf{Q}=\mathbf{U}^{-1}$.
+
+Since
+\[
+    \boldsymbol{\Omega} \mathbf{u}_i=\lambda_i \mathbf{u}_i
+    \quad\Longrightarrow\quad
+    \boldsymbol{\Omega}^{-1}\mathbf{u}_i=\frac{1}{\lambda_i}\mathbf{u}_i,
+\]
+we have
+\begin{align*}
+    q_{\boldsymbol{\Omega}^{-1}}(\mathbf{v})
+    &=\left(\sum_i x_i \mathbf{u}_i\right)'
+      \boldsymbol{\Omega}^{-1}\left(\sum_j x_j \mathbf{u}_j\right)\\
+    &=\sum_i\sum_j x_ix_j
+      \mathbf{u}_i'\frac{1}{\lambda_j}\mathbf{u}_j\\
+    &=\sum_i\frac{x_i^2}{\lambda_i}
+      =\sum_i\left(\frac{x_i}{\sqrt{\lambda_i}}\right)^2,
+      \quad \mathbf{u}_i'\mathbf{u}_j=\delta_{ij}.
+\end{align*}
+Choose
+\[
+    \begin{aligned}
+    \mathbf{D}
+      &=\operatorname{diag}\!\left(
+          \frac{1}{\lambda_1},\frac{1}{\lambda_2},\ldots,
+          \frac{1}{\lambda_n}
+        \right)
+        =\boldsymbol{\Lambda}^{-1},\\
+    \mathbf{D}^{1/2}
+      &=\operatorname{diag}\!\left(
+          \frac{1}{\sqrt{\lambda_1}},\frac{1}{\sqrt{\lambda_2}},\ldots,
+          \frac{1}{\sqrt{\lambda_n}}
+        \right)
+        =\boldsymbol{\Lambda}^{-1/2}.
+    \end{aligned}
+\]
+Therefore, $\mathbf{H}=\mathbf{D}^{1/2}\mathbf{Q}=\boldsymbol{\Lambda}^{-1/2}\mathbf{U}^{-1}$ in this case.
+
+\subsection{Weighted Least Squares}
+
+\subsubsection{Coefficient estimators}
+
+Suppose
+\[
+    \boldsymbol{\Omega}=\operatorname{diag}(\omega_1,\ldots,\omega_n),
+    \quad
+    \Var(\varepsilon_i\mid \mathbf{x}_i)=\sigma^2\omega_i.
+\]
+Then
+\[
+    \mathbf{H}=\operatorname{diag}\!\left(
+        \frac{1}{\sqrt{\omega_1}},\ldots,
+        \frac{1}{\sqrt{\omega_n}}
+      \right),
+    \quad
+    m_i=\frac{1}{\omega_i}.
+\]
+With $\mathbf{y}^*=\mathbf{H}\mathbf{y}$ and $\mathbf{X}^*=\mathbf{H}\mathbf{X}$, weighted least squares is OLS on the transformed
+data:
+\begin{equation}
+\label{eq:wls-estimator}
+    \widehat{\boldsymbol{\beta}}_{\mathrm{WLS}}
+    =(\mathbf{X}^{*'}\mathbf{X}^*)^{-1}\mathbf{X}^{*'}\mathbf{y}^*
+    =\left(\sum_{i=1}^n m_i\mathbf{x}_i\mathbf{x}_i'\right)^{-1}
+      \left(\sum_{i=1}^n m_i\mathbf{x}_iy_i\right).
+\end{equation}
+The observations with larger conditional error variance receive smaller
+weight.
+
+However, $\omega_i$ is usually unobservable. Feasible weighted least squares
+(FWLS) estimates $\sigma_i^2$ and plugs it into
+$\widetilde{\boldsymbol{\beta}}_{\mathrm{WLS}}$:
+\begin{stepbox}
+\begin{enumerate}
+    \item[Step 1.] Regress $\mathbf{y}$ on $\mathbf{X}$ and obtain
+    $\{\widehat\varepsilon_i\}_{i=1}^n$.
+    \item[Step 2.] Regress $\ln(\widehat\varepsilon_i^2)$ on $\widetilde{\mathbf{X}}$
+    (not every variable in $\mathbf{X}$), and obtain the fitted values
+    $\{\widehat{\ln(\widehat\varepsilon_i^2)}\}_{i=1}^n
+    \equiv\{\widehat\omega_i\}_{i=1}^n$.
+    \item[Step 3.] Plug into $\widetilde{\boldsymbol{\beta}}_{\mathrm{WLS}}$:
+    \begin{equation}
+    \label{eq:fwls-estimator}
+        \widehat{\boldsymbol{\beta}}_{\mathrm{FWLS}}
+        =\left(\sum_{i=1}^n\widehat m_i\mathbf{x}_i\mathbf{x}_i'\right)^{-1}
+          \left(\sum_{i=1}^n\widehat m_i\mathbf{x}_iy_i\right).
+    \end{equation}
+\end{enumerate}
+\end{stepbox}
+
+\begin{thmbox}
+Under standard regularity conditions and consistent estimation of the
+variance weights,
+\[
+    \sqrt n\left(
+       \widehat{\boldsymbol{\beta}}_{\mathrm{WLS}}
+       -\widehat{\boldsymbol{\beta}}_{\mathrm{FWLS}}
+    \right)\cp0.
+\]
+Consequently, WLS and FWLS have the same limiting distribution.
+\end{thmbox}
+
+\Needspace{12\baselineskip}
+\subsubsection{Covariance matrices}
+
+When $\boldsymbol{\Omega}$ is known up to the scale parameter $\sigma^2$, the conditional
+covariance matrix of WLS is
+\begin{equation}
+\label{eq:wls-covariance}
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{WLS}}\mid \mathbf{X})
+    =\sigma^2(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1}.
+\end{equation}
+Let
+\[
+    \widehat{\boldsymbol{\varepsilon}}^*=\mathbf{H}(\mathbf{y}-\mathbf{X}\widehat{\boldsymbol{\beta}}_{\mathrm{WLS}}).
+\]
+The transformed errors are homoskedastic, so a feasible estimator of
+equation~\eqref{eq:wls-covariance} is
+\begin{equation}
+\label{eq:wls-covariance-estimator}
+    \widehat{\mathbf{V}}_{\mathrm{WLS}}
+    =\widehat\sigma^2(\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X})^{-1},
+    \quad
+    \widehat\sigma^2
+    =\frac{\widehat{\boldsymbol{\varepsilon}}^{*'}\widehat{\boldsymbol{\varepsilon}}^*}{n-k}.
+\end{equation}
+For FWLS, replace $\boldsymbol{\Omega}$ with
+$\widehat{\boldsymbol{\Omega}}=\operatorname{diag}(\widehat\omega_1,\ldots,
+\widehat\omega_n)$ in equation~\eqref{eq:wls-covariance-estimator}. Under the
+conditions for asymptotic equivalence, this plug-in covariance matrix is
+consistent for the WLS covariance matrix.
+
+\Needspace{17\baselineskip}
+\subsection{The Serial-Correlation Problem}
+
+\subsubsection{Introduction}
+
+\begin{defbox}[Weak stationarity]
+A time series $\{Y_t\}$ is \emph{weakly stationary} if, for every $t$ and lag
+$h$,
+\begin{enumerate}
+    \item $\E(Y_t)=\mu$, independent of $t$;
+    \item $\Var(Y_t)<\infty$;
+    \item $\Cov(Y_t,Y_{t-h})=\gamma(h)$, depending only on the lag $h$.
+\end{enumerate}
+In particular, $\Var(Y_t)=\gamma(0)$ is constant over time.
+\end{defbox}
+
+\begin{defbox}[White noise]
+A process $\{u_t\}$ is white noise if
+\[
+    \E(u_t)=0,
+    \quad
+    \Var(u_t)=\sigma_u^2,
+    \quad
+    \Cov(u_t,u_s)=0\quad(t\ne s).
+\]
+\end{defbox}
+
+Consider the time-series regression
+\[
+    y_t=\mathbf{x}_t'\boldsymbol{\beta}+\varepsilon_t,
+    \quad t=1,\ldots,T.
+\]
+The observations $\{(\mathbf{x}_t,y_t)\}$ are not generally independent, and
+$\Cov(\varepsilon_t,\varepsilon_s)$ need not be zero for $t\ne s$.
+Consequently, $\E(\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}'\mid \mathbf{X})=\sigma^2\boldsymbol{\Omega}$ is not
+generally diagonal.
+
+As a leading example, suppose the error follows a stationary AR(1) process:
+\begin{equation}
+\label{eq:ar1-error}
+    \varepsilon_t=\rho\varepsilon_{t-1}+u_t,
+    \quad |\rho|<1,
+\end{equation}
+where $\{u_t\}$ is white noise with variance $\sigma_u^2$. Iterating backward
+gives
+\[
+    \varepsilon_t=u_t+\rho u_{t-1}+\rho^2u_{t-2}+\cdots.
+\]
+Therefore
+\begin{equation}
+\label{eq:ar1-variance}
+    \Var(\varepsilon_t)
+    =\sigma_u^2(1+\rho^2+\rho^4+\cdots)
+    =\frac{\sigma_u^2}{1-\rho^2}.
+\end{equation}
+The error has mean zero by inspection. For lag one,
+\begin{align*}
+    \Cov(\varepsilon_t,\varepsilon_{t-1})
+    &=\E[(\rho\varepsilon_{t-1}+u_t)\varepsilon_{t-1}]\\
+    &=\rho\Var(\varepsilon_{t-1})
+      =\rho\frac{\sigma_u^2}{1-\rho^2},
+\end{align*}
+because
+\[
+    \E(u_t\varepsilon_{t-1})
+    =\E\!\left[u_t\sum_{j=0}^{\infty}\rho^ju_{t-1-j}\right]
+    =\sum_{j=0}^{\infty}\rho^j\E(u_tu_{t-1-j})=0.
+\]
+More generally, since
+$\varepsilon_t=\rho^s\varepsilon_{t-s}+
+\displaystyle\sum_{j=0}^{s-1}\rho^ju_{t-j}$,
+\begin{equation}
+\label{eq:ar1-autocovariance}
+    \Cov(\varepsilon_t,\varepsilon_{t-s})
+    =\rho^s\frac{\sigma_u^2}{1-\rho^2}.
+\end{equation}
+Thus
+\begin{equation}
+\label{eq:ar1-covariance-matrix}
+    \E(\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}'\mid \mathbf{X})
+    =\frac{\sigma_u^2}{1-\rho^2}
+    \begin{pmatrix}
+        1&\rho&\rho^2&\cdots&\rho^{T-1}\\
+        \rho&1&\rho&\cdots&\rho^{T-2}\\
+        \rho^2&\rho&1&\cdots&\rho^{T-3}\\
+        \vdots&\vdots&\vdots&\ddots&\vdots\\
+        \rho^{T-1}&\rho^{T-2}&\rho^{T-3}&\cdots&1
+    \end{pmatrix}.
+\end{equation}
+
+\subsubsection{Coefficient estimators}
+
+If the strong time-series exogeneity condition
+$\E(\boldsymbol{\varepsilon}\mid \mathbf{X})=0$ holds, OLS remains conditionally unbiased:
+$\E(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}\mid \mathbf{X})=\boldsymbol{\beta}$. Its covariance matrix is no
+longer the homoskedastic formula, however; it is
+equation~\eqref{eq:ols-covariance-general-omega}. Under suitable time-series
+laws of large numbers, the coefficient estimator is consistent. For GLS,
+\begin{equation}
+\label{eq:serial-gls-consistency}
+    \widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}-\boldsymbol{\beta}
+    =\left(\frac{\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X}}{T}\right)^{-1}
+      \left(\frac{\mathbf{X}'\boldsymbol{\Omega}^{-1}\boldsymbol{\varepsilon}}{T}\right)
+    \cp0,
+\end{equation}
+provided the first factor converges to a positive-definite limit and the
+second converges to zero. Its asymptotic distribution takes the form
+\[
+    \sqrt T(\widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}-\boldsymbol{\beta})
+    \cd\mathcal N(0,\sigma^2\mathbf{Q}_{\boldsymbol{\Omega}}^{-1}),
+    \quad
+    \mathbf{Q}_{\boldsymbol{\Omega}}=\plim\frac{\mathbf{X}'\boldsymbol{\Omega}^{-1}\mathbf{X}}{T}.
+\]
+
+For the AR(1) model, a whitening transformation follows immediately from
+equation~\eqref{eq:ar1-error}. The first observation is transformed as
+\[
+    \sqrt{1-\rho^2}\,y_1
+    =\sqrt{1-\rho^2}\,\mathbf{x}_1'\boldsymbol{\beta}
+     +\sqrt{1-\rho^2}\,\varepsilon_1,
+\]
+whereas, for $t\ge2$,
+\begin{equation}
+\label{eq:ar1-quasi-difference}
+    y_t-\rho y_{t-1}
+    =(\mathbf{x}_t-\rho \mathbf{x}_{t-1})'\boldsymbol{\beta}+u_t.
+\end{equation}
+In matrix notation, let
+\begin{equation}
+\label{eq:prais-winsten-h}
+    \mathbf{H}=
+    \begin{pmatrix}
+        \sqrt{1-\rho^2}&0&\cdots&0\\
+        -\rho&1&\cdots&0\\
+        0&-\rho&\ddots&\vdots\\
+        \vdots&\ddots&\ddots&1
+    \end{pmatrix}.
+\end{equation}
+Then $\mathbf{y}^*=\mathbf{H}\mathbf{y}$, $\mathbf{X}^*=\mathbf{H}\mathbf{X}$, and
+$\boldsymbol{\varepsilon}^*=\mathbf{H}\boldsymbol{\varepsilon}=(\sqrt{1-\rho^2}\varepsilon_1,
+u_2,\ldots,u_T)'$.
+
+Check that $\E(\boldsymbol{\varepsilon}^*\boldsymbol{\varepsilon}^{*'}\mid \mathbf{X})=\sigma_u^2\mathbf{I}_T$:
+\[
+    \Var\!\left(\sqrt{1-\rho^2}\,\varepsilon_1\right)
+    =(1-\rho^2)\frac{\sigma_u^2}{1-\rho^2}=\sigma_u^2.
+\]
+Also,
+\[
+    \Var(\varepsilon_t-\rho\varepsilon_{t-1})
+    =\Var(u_t)=\sigma_u^2,
+\]
+and
+\[
+    \Cov(\varepsilon_t^*,\varepsilon_s^*)=0
+    \quad \forall t\ne s,\quad t,s>1.
+\]
+Finally, by the innovation assumption,
+\[
+    \Cov(\varepsilon_1^*,\varepsilon_t^*)
+    =\Cov\!\left(\sqrt{1-\rho^2}\,\varepsilon_1,u_t\right)=0
+\]
+
+Hence
+\begin{equation}
+\label{eq:prais-winsten-estimator}
+    \widehat{\boldsymbol{\beta}}_{\mathrm{GLS}}
+    =(\mathbf{X}^{*'}\mathbf{X}^*)^{-1}\mathbf{X}^{*'}\mathbf{y}^*.
+\end{equation}
+
+If $\boldsymbol{\Omega}$ is unknown, we adopt FGLS (Cochrane--Orcutt):
+\begin{stepbox}
+\begin{enumerate}
+    \item[Step 1.] Regress $y_t$ on $\mathbf{x}_t$ and obtain
+    $\{\widehat\varepsilon_t\}_{t=1}^T$.
+    \item[Step 2.] Regress $\widehat\varepsilon_t$ on
+    $\widehat\varepsilon_{t-1}$ to obtain $\widehat\rho$.
+    \item[Step 3.] Construct $\mathbf{H}$ and run GLS.
+\end{enumerate}
+\end{stepbox}
+
+\subsubsection{Covariance matrices}
+
+For a general serially correlated error process,
+\begin{align}
+\label{eq:serial-ols-covariance}
+    \Var(\widehat{\boldsymbol{\beta}}_{\mathrm{OLS}}\mid \mathbf{X})
+    &=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\E(\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}'\mid \mathbf{X})\mathbf{X}(\mathbf{X}'\mathbf{X})^{-1}\notag\\
+    &=(\mathbf{X}'\mathbf{X})^{-1}
+      \left[
+        \sum_{t=1}^T\sum_{s=1}^T
+        \E(\varepsilon_t\varepsilon_s\mid \mathbf{X})\mathbf{x}_t\mathbf{x}_s'
+      \right]
+      (\mathbf{X}'\mathbf{X})^{-1}.
+\end{align}
+Again, $\boldsymbol{\Omega}$ is unobservable. Run OLS and plug in
+$\widehat\varepsilon_t$ and $\widehat\varepsilon_s$:
+\[
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{naive}}
+    =(\mathbf{X}'\mathbf{X})^{-1}
+      \left(
+        \sum_{t=1}^T\sum_{s=1}^T
+        \widehat\varepsilon_t\widehat\varepsilon_s\mathbf{x}_t\mathbf{x}_s'
+      \right)
+      (\mathbf{X}'\mathbf{X})^{-1},
+\]
+where
+\[
+    \sum_{t=1}^T\sum_{s=1}^T
+      \widehat\varepsilon_t\widehat\varepsilon_s\mathbf{x}_t\mathbf{x}_s'
+    =\underbrace{\left(\sum_{t=1}^T
+       \widehat\varepsilon_t\mathbf{x}_t\right)}_{\mathbf{X}'\widehat{\boldsymbol{\varepsilon}}=0}
+     \underbrace{\left(\sum_{s=1}^T
+       \widehat\varepsilon_s\mathbf{x}_s'\right)}_{(\mathbf{X}'\widehat{\boldsymbol{\varepsilon}})'=0}.
+\]
+The naive estimator may fail by the normal equation.
+
+\paragraph{Newey--West Heteroskedasticity Autocorrelation Consistent Estimator.}
+\begin{equation}
+\label{eq:newey-west-hac}
+    \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HAC}}
+    =\underbrace{\frac{1}{T}\sum_{t=1}^T
+       \mathbf{x}_t\mathbf{x}_t'\widehat\varepsilon_t^2}_{\substack{\text{used in }
+       \widehat{\mathbf{V}}_{\widehat{\boldsymbol{\beta}}}^{\mathrm{HC0}}\\\text{diagonal}}}
+     +\underbrace{\frac{1}{T}\sum_{\ell=1}^Lw_\ell
+       \sum_{t=\ell+1}^T
+       \widehat\varepsilon_t\widehat\varepsilon_{t-\ell}
+       \left(\mathbf{x}_t\mathbf{x}_{t-\ell}'+\mathbf{x}_{t-\ell}\mathbf{x}_t'\right)}_
+       {\text{the $\ell$-th upper/lower diagonal}}.
+\end{equation}
+Here $w_\ell=1-\ell/(L+1)$ is the lag weight, and $L=T^{1/4}$.
+
