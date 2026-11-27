@@ -48,8 +48,8 @@ fs$coeftable["Z", "t value"]^2
 tsls_weak <- feols(Y_weak ~ 1 | D_weak ~ Z, data = ivdat, vcov = "hetero")
 tsls_direct <- feols(Y_direct ~ 1 | D ~ Z, data = ivdat, vcov = "hetero")
 
-fitstat(tsls_weak, "ivf")
-fitstat(tsls_direct, "ivf")
+fitstat(tsls_weak, "ivwald", vcov = "hetero")
+fitstat(tsls_direct, "ivwald", vcov = "hetero")
 
 etable(
   tsls, tsls_weak, tsls_direct,

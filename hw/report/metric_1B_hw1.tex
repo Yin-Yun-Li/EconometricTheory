@@ -1,0 +1,916 @@
+\documentclass[12pt]{article}
+\usepackage{style_for_hw}
+\usepackage{mathrsfs}
+\usepackage{pdfpages}
+\geometry{margin=2.5cm}  % this document only: less white space than the 3cm default
+
+\begin{document}
+
+\setlength{\emergencystretch}{3em}
+
+% Include the original homework before the written report.
+\hypersetup{pageanchor=false}
+% Page 1 carries the author name as an overlay; the source PDF is unchanged.
+\includepdf[
+  pages=1,
+  fitpaper=true,
+  pagecommand={\thispagestyle{empty}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[inner sep=0pt, anchor=west, font=\bfseries\large]
+        at ([xshift=1in, yshift=-1.9cm]current page.north west)
+        {Econometric Theory 1B --- HW 1};
+      \node[inner sep=0pt, anchor=east]
+        at ([xshift=-1in, yshift=-1.9cm]current page.north east)
+        {\begin{tabular}{@{}r@{}}
+           Yin-Yun Li\\
+           \textcolor{greenblue}{r15323012@ntu.edu.tw}
+         \end{tabular}};
+    \end{tikzpicture}}
+]{ECMT_01_GMM_Homework_EN.pdf}
+\includepdf[
+  pages=2-,
+  fitpaper=true,
+  pagecommand={\thispagestyle{empty}}
+]{ECMT_01_GMM_Homework_EN.pdf}
+
+% Include the handwritten solutions after the questions and before Problem 6.
+\includepdf[
+  pages=-,
+  fitpaper=true,
+  pagecommand={\thispagestyle{empty}}
+]{ECMT_01_GMM_Homework_EN_secondVersion.pdf}
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section*{Experiment A: Sample Mean of a Non-normal Distribution}
+
+I use $R=2000$ Monte Carlo replications and sample sizes
+$n\in\{10,30,100,500\}$.  For each distribution with a finite mean $\mu$
+and variance $\sigma^2$, the reported statistic is
+\[
+    T_n=\frac{\sqrt{n}(\overline{Z}_n-\mu)}{\sigma}.
+\]
+The Lindeberg--L\'evy central limit theorem predicts
+$T_n\xrightarrow{d}\Normal(0,1)$.  The normal distribution therefore has
+mean zero, variance one, skewness zero, and kurtosis three under the
+definition used below.
+
+\subsection*{A(i) Exponential distribution}
+
+For $Z_i\sim\operatorname{Exp}(1)$, $\mu=1$ and $\sigma=1$.  The distribution
+is strongly right-skewed, so convergence is visible but relatively slow at
+small $n$.  The right tail in the histogram and the curvature in the Q--Q
+plot both decline as $n$ increases.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_a_exponential_histogram.pdf}
+\includegraphics[width=\textwidth]{../../figure/experiment_a_exponential_qq.pdf}
+\caption{Monte Carlo distributions of $T_n$ for
+$Z_i\sim\operatorname{Exp}(1)$.}
+\label{fig:experiment-a-exponential}
+\end{figure}
+
+\subsection*{A(ii) Symmetric heavy-tailed and discrete distributions}
+
+\subsubsection*{Student's $t$ distribution}
+
+For $Z_i\sim t_5$, $\mu=0$ and $\sigma^2=5/3$.  This distribution is
+symmetric, so its skewness is already close to zero, but its heavy tails
+produce excess kurtosis and visible departures in the ends of the Q--Q
+plot.  These tail departures shrink as $n$ grows.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_a_t5_histogram.pdf}
+\includegraphics[width=\textwidth]{../../figure/experiment_a_t5_qq.pdf}
+\caption{Monte Carlo distributions of $T_n$ for $Z_i\sim t_5$.}
+\label{fig:experiment-a-t5}
+\end{figure}
+
+\subsubsection*{Bernoulli distribution}
+
+For $Z_i\sim\operatorname{Bernoulli}(0.1)$, $\mu=0.1$ and
+$\sigma=\sqrt{0.1(0.9)}=0.3$.  When $n$ is small, the statistic has only a
+few possible values and remains right-skewed because the success probability
+is close to zero. Discrete sample become more closely as $n$ increases, which improves normal approximation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_a_bernoulli_histogram.pdf}
+\includegraphics[width=\textwidth]{../../figure/experiment_a_bernoulli_qq.pdf}
+\caption{Monte Carlo distributions of $T_n$ for
+$Z_i\sim\operatorname{Bernoulli}(0.1)$.}
+\label{fig:experiment-a-bernoulli}
+\end{figure}
+
+\subsection*{A(iii) Cauchy counterexample}
+
+The Cauchy distribution has neither a finite mean nor a finite variance, so
+$T_n$ is not defined.  I report $\overline{Z}_n$ itself instead.  In particular,
+\[
+    Z_i\iid\operatorname{Cauchy}(0,1)
+    \quad\Longrightarrow\quad
+    \overline{Z}_n=\frac{1}{n}\sum_{i=1}^n Z_i
+    \sim\operatorname{Cauchy}(0,1)
+    \quad\text{for every }n.
+\]
+Thus the histograms and Q--Q plots do
+not approach the normal distribution.  The displayed axes are restricted to
+make the center readable, while all simulated values are retained in the
+summary statistics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_a_cauchy_histogram.pdf}
+\includegraphics[width=\textwidth]{../../figure/experiment_a_cauchy_qq.pdf}
+\caption{Monte Carlo distributions of $\overline{Z}_n$ for Cauchy draws.  The
+normal density and normal Q--Q reference line are included only to show the
+failure of the CLT approximation.}
+\label{fig:experiment-a-cauchy}
+\end{figure}
+
+\subsection*{A(i)--A(iii) Monte Carlo summary}
+
+Table~\ref{tab:experiment-a-summary} reports the first four empirical moments
+of $T_n$ for the first three distributions and of $\overline{Z}_n$ for the Cauchy
+distribution.
+
+\begin{table}[H]
+\centering
+\caption{Monte Carlo summary for Experiment A}
+\label{tab:experiment-a-summary}
+\begin{tabular}{lrrrrr}
+\toprule
+Distribution & $n$ & Mean & Variance & Skewness & Kurtosis\\
+\midrule
+$\operatorname{Exp}(1)$ & 10  & $-0.015$ & $1.028$ & $0.767$ & $4.324$\\
+                       & 30  & $-0.035$ & $0.979$ & $0.365$ & $3.344$\\
+                       & 100 & $0.031$  & $0.994$ & $0.259$ & $3.020$\\
+                       & 500 & $0.014$  & $1.037$ & $0.133$ & $3.059$\\
+\addlinespace
+$t_5$                  & 10  & $0.005$  & $1.040$ & $-0.006$ & $3.452$\\
+                       & 30  & $0.008$  & $0.971$ & $-0.052$ & $2.978$\\
+                       & 100 & $-0.007$ & $0.992$ & $-0.000$ & $2.978$\\
+                       & 500 & $-0.007$ & $1.013$ & $-0.034$ & $3.083$\\
+\addlinespace
+$\operatorname{Bernoulli}(0.1)$
+                       & 10  & $0.024$  & $1.099$ & $0.928$ & $3.667$\\
+                       & 30  & $0.002$  & $1.016$ & $0.503$ & $3.406$\\
+                       & 100 & $-0.003$ & $0.992$ & $0.211$ & $2.984$\\
+                       & 500 & $-0.052$ & $0.937$ & $0.155$ & $2.959$\\
+\addlinespace
+Cauchy                 & 10  & $0.990$  & $4630.436$  & $39.500$  & $1716.498$\\
+                       & 30  & $-1.649$ & $8298.236$  & $-29.083$ & $1255.388$\\
+                       & 100 & $0.882$  & $3346.604$  & $26.841$  & $1251.376$\\
+                       & 500 & $5.802$  & $25758.350$ & $33.571$  & $1219.375$\\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.93\textwidth}
+\footnotesize
+\textit{Note:} Kurtosis is the fourth central moment divided by the square
+of the second central moment, so the normal benchmark is three.  Cauchy
+population moments do not exist; its empirical moments are unstable and are
+reported only to illustrate this failure.
+\end{minipage}
+\end{table}
+
+Overall, the symmetric $t_5$ distribution approaches normality more quickly
+in its center than the skewed exponential and Bernoulli distributions,
+although its heavy tails remain visible.  The exponential and
+Bernoulli$(0.1)$ cases improve steadily as their skewness falls and their
+kurtosis moves toward three.  The Cauchy case shows no convergence toward
+normality because the finite-variance condition required by the 
+CLT is violated (i.e. $T_n$ is not well-defined and hence cannot apply CLT).
+In general, once the finite scond moment is well-defined, the distribution of standardized sample mean is close to standard normal one quickly as $n$ increases. 
+
+\section*{Experiment B: CLT for the Moment Conditions}
+
+Define the moment vector and its sample average as
+\[
+    g_i=Z_i e_i
+    =
+    \begin{pmatrix}
+        Z_{1i}e_i\\
+        Z_{2i}e_i
+    \end{pmatrix},
+    \qquad
+    \overline{g}_n
+    =\frac{1}{n}\sum_{i=1}^n g_i
+    =\frac{1}{n}\sum_{i=1}^n Z_i e_i.
+\]
+The population moment condition is $\E[g_i]=\E[Z_i e_i]=0$, and its
+covariance matrix is $\Omega=\E[g_i g_i']=\E[e_i^2Z_iZ_i']$.
+
+\subsection*{B(i) Approximation of $\Omega$}
+
+Using an independent simulation of $10^6$ observations, I compute the sample
+analogue of $\Omega=\E[e_i^2Z_iZ_i']$ as
+\[
+    \widehat\Omega
+    =\frac{1}{10^6}Z'\operatorname{diag}(e_1^2,\ldots,e_{10^6}^2)Z
+    =
+    \begin{pmatrix}
+        6.016 & 2.513\\
+        2.513 & 2.976
+    \end{pmatrix}.
+\]
+On the other hand, imposing homoskedasticity would give
+\[
+    \widehat\Omega_{\mathrm{hom}}
+    =\widehat\sigma^2\left(\frac{Z'Z}{10^6}\right)
+    =
+    \begin{pmatrix}
+        3.003 & 1.501\\
+        1.501 & 3.005
+    \end{pmatrix}.
+\]
+This formula substantially understates the variance of the first
+moment condition because the variance of $e_i$ increases with $Z_{1i}^2$.
+
+\subsection*{B(ii) Distribution of the moment conditions}
+
+For replication $r$, the two components of the statistic are:
+\[
+    S_{nr}
+    =\sqrt n\,\overline{g}_{nr}
+    =\frac{1}{\sqrt n}
+      \begin{pmatrix}
+        \sum_{i=1}^n Z_{1ir}e_{ir}\\
+        \sum_{i=1}^n Z_{2ir}e_{ir}
+      \end{pmatrix}
+    =\frac{Z_r'e_r}{\sqrt n}.
+\]
+Thus the multivariate CLT gives
+\[
+    \sqrt n\,\overline{g}_n
+    =S_n
+    \xrightarrow{d}\Normal(0,\Omega).
+\]
+The two marginal asymptotic distributions follow from the diagonal elements
+of $\Omega$.  Since $Z_{1i},Z_{2i}\sim\Normal(1,1)$,
+\[
+    \E[Z_{ji}^2]=2,
+    \qquad
+    \E[Z_{1i}^4]=10,
+    \qquad
+    \E[\varepsilon_i^2]=1.
+\]
+Using $e_i^2=(1+Z_{1i}^2)\varepsilon_i^2/2$ and independence gives
+\begin{align*}
+    \Omega_{11}
+    &=\E[Z_{1i}^2e_i^2]
+      =\frac{1}{2}\E[Z_{1i}^2+Z_{1i}^4]
+      =\frac{1}{2}(2+10)
+      =6,\\
+    \Omega_{22}
+    &=\E[Z_{2i}^2e_i^2]
+      =\frac{1}{2}\E[Z_{2i}^2]\E[1+Z_{1i}^2]
+      =\frac{1}{2}(2)(3)
+      =3.
+\end{align*}
+Therefore, marginally,
+\[
+    S_{n,1}\xrightarrow{d}\Normal(0,6),
+    \qquad
+    S_{n,2}\xrightarrow{d}\Normal(0,3).
+\]
+Using the numerical approximation from part (i), the relevant marginal
+asymptotic densities overlaid in Figure~\ref{fig:experiment-b-histograms}
+are $\Normal(0,\widehat\Omega_{11})$ and
+$\Normal(0,\widehat\Omega_{22})$, where
+$\widehat\Omega_{11}=6.016$ and $\widehat\Omega_{22}=2.976$.
+We plot $S_{n,j}$ on its original scale and overlay the relevant
+asymptotic density $\Normal(0,\widehat\Omega_{jj})$; the equivalent
+standardized histogram would be compared with $\Normal(0,1)$ in Q--Q plots.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_b_component_histograms.pdf}
+\caption{Marginal distributions of the two components of $S_n$.  The dark-red
+curves are the corresponding marginal densities implied by
+$\Normal(0,\widehat\Omega)$.}
+\label{fig:experiment-b-histograms}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_b_component_qq.pdf}
+\caption{Normal Q--Q plots for the components of $S_n$, after standardizing
+each component by its asymptotic standard deviation.}
+\label{fig:experiment-b-component-qq}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Monte Carlo summary of the components of $S_n$}
+\label{tab:experiment-b-components}
+\begin{tabular}{crrrrr}
+\toprule
+Component & $n$ & Mean & Variance & Skewness & Kurtosis\\
+\midrule
+$S_{1n}$ & 10  & $0.023$  & $5.483$ & $1.539$ & $7.742$\\
+         & 30  & $0.049$  & $5.912$ & $0.960$ & $5.437$\\
+         & 100 & $-0.062$ & $5.912$ & $0.522$ & $3.724$\\
+         & 500 & $-0.023$ & $6.039$ & $0.185$ & $3.149$\\
+\addlinespace
+$S_{2n}$ & 10  & $-0.046$ & $2.745$ & $1.245$ & $6.746$\\
+         & 30  & $-0.005$ & $2.942$ & $0.769$ & $4.222$\\
+         & 100 & $-0.024$ & $2.947$ & $0.468$ & $3.603$\\
+         & 500 & $-0.007$ & $2.920$ & $0.090$ & $2.934$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The component variances move toward the diagonal entries $6.016$ and $2.976$
+of $\widehat\Omega$.  Both components are initially right-skewed. As
+$n$ increases, their skewness moves toward zero, (also, kurtosis moves toward three),
+and the Q--Q plots become nearly linear.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_b_scatter.pdf}
+\caption{Joint distributions of $S_n$ with the 95\% ellipse of
+$\Normal(0,\widehat\Omega)$.  The axes are restricted for readability; all
+draws are retained in the calculations.}
+\label{fig:experiment-b-scatter}
+\end{figure}
+
+The scatter plots also approach the predicted elliptical shape.  At small
+$n$, the cloud has a long upper-right tail, but this asymmetry becomes
+less visible as $n$ increases.
+
+Lastly, we check the asymptotic distribution of the following quadratic form:
+\[
+    Q_n
+    =n\,\overline{g}_n'\widehat\Omega^{-1}\overline{g}_n
+    \xrightarrow{d}\chi_2^2.
+\]
+This has the same form as the GMM $J$ statistic.  In a GMM model with $\ell$
+moment conditions and $k$ estimated parameters,
+\[
+    J_n
+    =n\,\overline{g}_n(\widehat\beta)'
+      \widehat\Omega^{-1}
+      \overline{g}_n(\widehat\beta)
+    \xrightarrow{d}\chi^2_{\ell-k}.
+\]
+Experiment B does not estimate any parameter, so $k=0$ and $\ell=2$; hence
+its quadratic form has two degrees of freedom.
+
+Figure~\ref{fig:experiment-b-chisq-histogram} compares its simulated
+distribution with the $\chi_2^2$ density.  The fit improves with $n$ and is
+close by $n=500$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_b_chisq_histogram.pdf}
+\caption{Simulated distributions of
+$Q_n=S_n'\widehat\Omega^{-1}S_n$.  The dark-red curve is the $\chi_2^2$
+density.}
+\label{fig:experiment-b-chisq-histogram}
+\end{figure}
+
+\subsection*{B(iii) Correct versus homoskedastic standardization}
+
+Under the incorrect homoskedastic standardization, I instead compute
+\[
+    Q_{n,\mathrm{hom}}
+    =S_n'\widehat\Omega_{\mathrm{hom}}^{-1}S_n
+    =n\,\overline{g}_n'
+      \widehat\Omega_{\mathrm{hom}}^{-1}\overline{g}_n.
+\]
+The first statistic approaches the
+45-degree line in the Q--Q plots as $n$ grows.  The homoskedastic statistic
+does not: using the smaller covariance matrix makes the quadratic form too
+large.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_b_chisq_qq.pdf}
+\caption{$\chi^2_2$ Q--Q plots using the correct covariance matrix and the
+incorrect homoskedastic covariance matrix.}
+\label{fig:experiment-b-chisq-qq}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Quadratic-form diagnostics}
+\label{tab:experiment-b-quadratic}
+\begin{tabular}{lrrrr}
+\toprule
+Standardization & $n$ & Mean & Variance & 5\% rejection rate\\
+\midrule
+Correct $\Omega$ & 10  & $1.842$ & $14.328$ & $0.060$\\
+                 & 30  & $1.967$ & $10.359$ & $0.061$\\
+                 & 100 & $2.030$ & $5.816$  & $0.060$\\
+                 & 500 & $2.019$ & $4.368$  & $0.052$\\
+\addlinespace
+Homoskedastic    & 10  & $2.637$ & $34.956$ & $0.095$\\
+                 & 30  & $2.826$ & $25.492$ & $0.101$\\
+                 & 100 & $2.890$ & $14.029$ & $0.113$\\
+                 & 500 & $2.904$ & $10.878$ & $0.124$\\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note:} The $\chi^2_2$ benchmarks for the mean, variance, and 5\%
+rejection rate are $2$, $4$, and $0.05$, respectively.
+\end{minipage}
+\end{table}
+
+With the correct covariance matrix, the mean and variance converge toward
+the $\chi^2_2$ benchmarks and the rejection rate falls to $5.2\%$ at
+$n=500$.  Under the homoskedastic covariance, the distortion does not vanish:
+the rejection rate instead rises to $12.4\%$.  This comparison illustrates
+that the CLT alone is insufficient for valid standardization; the covariance
+matrix must also account for conditional heteroskedasticity.
+
+\section*{Experiment C: Asymptotic Normality of the GMM Estimator}
+
+\paragraph{Common setup.}
+
+\begingroup
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+I retain the simulation design in the lecture slides and give it a simple
+triangular-IV interpretation.  Let $Y_i$ denote firm output, $X_{1i}$ observed
+log firm size, $X_{2i,0}$ planned investment, and $X_{2i}$ actual investment.
+The lecture design generates
+\[
+    X_{1i}\sim\Normal(1,1),
+    \qquad
+    X_{2i,0}=0.5X_{1i}+v_{0i},
+    \qquad v_{0i}\sim\Normal(0.5,1),
+\]
+and two noisy measures of planned investment, which are relevant for actual
+investment.  I interpret $Z_{1i}$ as an advance-orders signal and $Z_{2i}$ as
+a financing-plan signal:
+\[
+    Z_{1i}=X_{2i,0}+\eta_{1i},
+    \qquad
+    Z_{2i}=X_{2i,0}+\eta_{2i},
+    \qquad
+    \eta_{1i},\eta_{2i}\sim\Normal(0,1).
+\]
+
+To introduce endogeneity, let
+\[
+    X_{2i}=X_{2i,0}+v_i,
+    \qquad
+    u_i=\rho v_i+\sqrt{1-\rho^2}\,a_i,
+    \qquad \rho=0.5,
+\]
+where $v_i,a_i\sim\Normal(0,1)$ independently of the variables above.  The
+shock $v_i$ is an unobserved demand shock that raises both actual investment
+and output, whereas $a_i$ is an output-specific shock.  Consequently,
+$X_{2i}$ is endogenous, while $Z_{1i}$ and $Z_{2i}$ remain valid because they
+depend only on the predetermined investment plan and independent measurement
+errors.
+
+Suppose the error term follows the conditional heteroskedasticity assumption:
+\[
+    e_i=\sqrt{0.25(1+Z_{1i}^2)}\,u_i,
+    \qquad
+    \Var(e_i\mid X_{1i},Z_{1i},Z_{2i})=0.25(1+Z_{1i}^2),
+\]
+so an unusually strong or weak advance-orders signal is associated with more
+dispersed output shocks, without changing the conditional mean.  Because the
+conditional variance depends on $Z_{1i}$ but not symmetrically on $Z_{2i}$,
+the efficient GMM weight matrix can improve on the 2SLS weight.  The outcome
+equation is
+\[
+    Y_i=1+2X_{1i}+2X_{2i}+e_i.
+\]
+For the invalid-instrument experiment, generate
+$Z_{3i}=\xi_{3i}+0.5e_i$, where $\xi_{3i}\sim\Normal(0,1)$ independently.
+Unlike $Z_{1i}$ and $Z_{2i}$, $Z_{3i}$ is directly correlated with the
+structural error and therefore violates instrument validity.
+\endgroup
+
+\subsection*{C(i) 2SLS and two-step efficient GMM}
+
+For each sample size, I generate $R=2000$ samples and estimate $\beta_2$ by
+heteroskedasticity-robust 2SLS and two-step efficient GMM. 
+Table~\ref{tab:experiment-c-one-draw} reports
+replication 1 for each $n$ as an illustration.  Let
+$\widehat{\mathbf V}_{\widehat\beta}$ denote the estimated covariance matrix
+of $\widehat\beta$, and define
+$\widehat{\mathcal V}_{22}
+:=[\widehat{\mathbf V}_{\widehat\beta}]_{22}$.  The last two columns under each
+method are related by
+\[
+    \mathrm{ASE}(\widehat\beta_2)
+    =\sqrt{\widehat{\mathcal V}_{22}},
+    \qquad
+    n\widehat{\mathcal V}_{22}
+    =n\mathrm{ASE}(\widehat\beta_2)^2.
+\]
+\begin{samepage}
+For a fixed estimator and DGP, the relevant sample moments converge to their
+population counterparts by the law of large numbers:
+\[
+    \widehat\beta_{2,n}\xrightarrow{p}\beta_{2,0}=2,
+    \qquad
+    n\widehat{\mathcal V}_{22}
+    \xrightarrow{p}[\mathbf V_\beta]_{22},
+\]
+where
+$\sqrt n(\widehat\beta_2-\beta_{2,0})\xrightarrow{d}
+\Normal(0,[\mathbf V_\beta]_{22})$.
+\end{samepage}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{One draw from each sample size (replication 1)}
+\label{tab:experiment-c-one-draw}
+\begin{tabular}{rccc ccc}
+\toprule
+& \multicolumn{3}{c}{2SLS}
+& \multicolumn{3}{c}{Two-step efficient GMM} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$n$ & $\widehat\beta_2$ & ASE & $n\widehat{\mathcal V}_{22}$
+    & $\widehat\beta_2$ & ASE & $n\widehat{\mathcal V}_{22}$ \\
+\midrule
+10  & 2.305 & 0.082 & 0.068 & 2.125 & 0.047 & 0.022 \\
+30  & 2.091 & 0.173 & 0.894 & 2.004 & 0.153 & 0.706 \\
+100 & 1.787 & 0.185 & 3.438 & 1.798 & 0.182 & 3.330 \\
+500 & 2.029 & 0.077 & 2.970 & 2.057 & 0.071 & 2.509 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{C(ii) Sampling distribution and coverage}
+
+As in Experiment B, I approximate the population matrices using one separate
+large sample of size $N_L=10^6$.  Let $\mathbf X_L$ contain
+$(1,X_{1i},X_{2i})$ and let $\mathbf Z_L$ contain
+$(1,X_{1i},Z_{1i},Z_{2i})$.  Because the simulation DGP is known, the true
+structural errors $e_i$ are available.  I compute the sample analogues
+\[
+\widehat{\mathbf Q}_L
+=\frac{1}{N_L}\mathbf Z_L'\mathbf X_L,
+\qquad
+\widehat{\mathbf Q}_{ZZ,L}
+=\frac{1}{N_L}\mathbf Z_L'\mathbf Z_L,
+\qquad
+\widehat{\boldsymbol\Omega}_L
+=\frac{1}{N_L}\sum_{i=1}^{N_L}Z_iZ_i'e_i^2.
+\]
+For 2SLS, set
+$\widehat{\mathbf W}_{2SLS}=\widehat{\mathbf Q}_{ZZ,L}^{-1}$ and
+$\widehat{\mathbf A}_{2SLS}
+=\widehat{\mathbf Q}_L'\widehat{\mathbf W}_{2SLS}
+\widehat{\mathbf Q}_L$.  Its large-sample sandwich approximation is
+\[
+\widehat{\mathbf V}_{2SLS}
+=\widehat{\mathbf A}_{2SLS}^{-1}
+ \widehat{\mathbf Q}_L'\widehat{\mathbf W}_{2SLS}
+ \widehat{\boldsymbol\Omega}_L\widehat{\mathbf W}_{2SLS}
+ \widehat{\mathbf Q}_L\widehat{\mathbf A}_{2SLS}^{-1}.
+\]
+For efficient GMM, the optimal weight is
+$\widehat{\boldsymbol\Omega}_L^{-1}$, so
+\[
+\widehat{\mathbf V}_{E}
+=\left(
+\widehat{\mathbf Q}_L'\widehat{\boldsymbol\Omega}_L^{-1}
+\widehat{\mathbf Q}_L
+\right)^{-1}.
+\]
+The components corresponding to $\beta_2$ are
+$[\widehat{\mathbf V}_{2SLS}]_{22}=2.723098$ and
+$[\widehat{\mathbf V}_{E}]_{22}=2.506068$.  These are computed once and used
+as the theoretical benchmarks for all four sample sizes.  Hence, for method
+$m\in\{2SLS,E\}$, I compare the simulated distribution with
+\[
+    \widehat\beta_{2,m}
+    \overset{a}{\sim}
+    \Normal\left(
+        \beta_{2,0},
+        \frac{[\widehat{\mathbf V}_{m}]_{22}}{n}
+    \right),
+    \qquad \beta_{2,0}=2.
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_c_beta2_histogram.pdf}
+\caption{Sampling distributions of $\widehat\beta_2$.  The dark-red curves
+are $\Normal(\beta_{2,0},[\widehat{\mathbf V}_{m}]_{22}/n)$ densities obtained
+from the large-sample approximation.}
+\label{fig:experiment-c-beta2-histogram}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_c_beta2_qq.pdf}
+\caption{Normal Q--Q plots after standardizing by the theoretical mean
+$\beta_{2,0}=2$ and variance $[\widehat{\mathbf V}_{m}]_{22}/n$.}
+\label{fig:experiment-c-beta2-qq}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{threeparttable}
+\caption{Monte Carlo distribution of the estimators and 95\% coverage}
+\label{tab:experiment-c-part-ii}
+\begin{tabular}{rlrrrrr}
+\toprule
+$n$ & Estimator & Sim.\ mean & Theo.\ mean
+    & Sim.\ variance & Theo.\ variance & Coverage \\
+\midrule
+10  & 2SLS          & 2.061 & 2.000 & 0.864904 & 0.272310 & 0.780 \\
+30  & 2SLS          & 1.998 & 2.000 & 0.115517 & 0.090770 & 0.899 \\
+100 & 2SLS          & 1.996 & 2.000 & 0.026907 & 0.027231 & 0.943 \\
+500 & 2SLS          & 1.999 & 2.000 & 0.005663 & 0.005446 & 0.945 \\
+\addlinespace
+10  & Efficient GMM & 2.077 & 2.000 & 0.941987 & 0.250607 & 0.735 \\
+30  & Efficient GMM & 2.002 & 2.000 & 0.108982 & 0.083536 & 0.888 \\
+100 & Efficient GMM & 1.998 & 2.000 & 0.025488 & 0.025061 & 0.938 \\
+500 & Efficient GMM & 1.999 & 2.000 & 0.005195 & 0.005012 & 0.943 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Notes: Simulated moments are computed from the $R=2000$ estimates of
+$\widehat\beta_2$.  The theoretical mean is $\beta_{2,0}=2$, and the
+theoretical variance is $[\widehat{\mathbf V}_{m}]_{22}/n$.  Coverage is the
+fraction of intervals
+$\widehat\beta_2\pm1.96\,\mathrm{ASE}(\widehat\beta_2)$ containing 2.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+For replication $r$, the reported interval is
+\[
+  \left[
+  \widehat\beta_2^{(r)}-1.96\,\widehat{\mathrm{ASE}}^{(r)},
+  \widehat\beta_2^{(r)}+1.96\,\widehat{\mathrm{ASE}}^{(r)}
+  \right],
+\]
+and coverage is the fraction of the $R=2000$ intervals that contain
+$\beta_{2,0}=2$.  Thus coverage is a diagnostic for the accuracy of the
+asymptotic approximation.
+
+The strong non-normality at $n=10$ is visible in the histograms and Q--Q
+plots. As $n$
+increases, the simulated means approach 2, the simulated variances approach
+$[\widehat{\mathbf V}_{m}]_{22}/n$, the shapes approach normality, and
+coverage moves toward 95\%.  Because the conditional variance depends on
+$Z_{1i}$, the 2SLS weight $\mathbf Q_{ZZ}^{-1}$ is not optimal.  The efficient
+weight reduces the large-sample variance component from $2.723098$ to
+$2.506068$, a reduction of approximately 7.97\%.  The gain is also visible in
+the simulations once $n$ is moderate: at $n=500$, for example, the simulated
+variance is $0.005195$ for efficient GMM and $0.005663$ for 2SLS.  At very
+small $n$, estimating the second-step weight matrix can offset the asymptotic
+efficiency advantage, so the ordering need not hold in every finite sample.
+
+
+\subsection*{C(iii) The $J$-test and an invalid instrument}
+
+Let $\widetilde g_i=Z_i(Y_i-X_i'\widetilde\beta)$ denote the moment
+contributions at the first-step 2SLS estimate $\widetilde\beta$.  The second
+step uses the centered covariance estimator from Problem~4(b),
+\[
+  \widehat\Omega^{*}
+  =\frac{1}{n}\sum_{i=1}^{n}
+    (\widetilde g_i-\overline{\widetilde g})
+    (\widetilde g_i-\overline{\widetilde g})',
+  \qquad
+  \widehat W_E=\bigl(\widehat\Omega^{*}\bigr)^{-1},
+\]
+and the $J$ statistic is
+\[
+  J_n
+  =n\,\overline g_n(\widehat\beta_E)'
+    \widehat W_E\,
+    \overline g_n(\widehat\beta_E).
+\]
+With the valid set, $\ell=4$ and $k=3$, so $J_n\xrightarrow{d}\chi^2_1$.
+Adding $Z_3$ gives $\ell=5$ and a nominal $\chi^2_2$ reference, but the null
+is false because $\E[Z_{3i}e_i]=0.5\,\E[e_i^2]\neq0$.
+
+I compute $J_n$ directly from the formula above.  As a check, I compare it
+with the $J$ statistic reported by the \texttt{gmm} package, which follows
+the same logic: it estimates 2SLS, forms the centered covariance of the
+first-step moments, and reports $n$ times the minimized second-step
+criterion.  Table~\ref{tab:experiment-c-j-check} shows that the two agree to
+machine precision.
+
+\begin{table}[H]
+\centering
+\caption{Manual $J_n$ versus the package $J$ statistic}
+\label{tab:experiment-c-j-check}
+\begin{tabular}{r rrr rrr}
+\toprule
+& \multicolumn{3}{c}{Valid instruments}
+& \multicolumn{3}{c}{Including invalid $Z_3$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$n$ & Manual & Package & Max.\ diff.
+    & Manual & Package & Max.\ diff. \\
+\midrule
+10  & 1.555 & 1.555 & $1.9\times10^{-13}$ &  4.385 &  4.385 & $2.5\times10^{-12}$ \\
+30  & 1.224 & 1.224 & $1.7\times10^{-14}$ &  5.863 &  5.863 & $1.4\times10^{-14}$ \\
+100 & 1.079 & 1.079 & $3.6\times10^{-15}$ & 14.370 & 14.370 & $1.4\times10^{-14}$ \\
+500 & 1.012 & 1.012 & $2.7\times10^{-15}$ & 60.822 & 60.822 & $2.8\times10^{-14}$ \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note:} ``Manual'' and ``Package'' report the mean of $J_n$ over
+$R=2000$ replications.  ``Max.\ diff.'' is the largest absolute difference
+between the two statistics across replications.
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_c_j_histogram.pdf}
+\caption{Simulated distributions of $J_n$.  The dark-red curve is the
+$\chi^2_{\ell-k}$ density, and the dashed line is its 5\% critical value.}
+\label{fig:experiment-c-j-histogram}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_c_j_qq.pdf}
+\caption{$\chi^2_{\ell-k}$ Q--Q plots of $J_n$.  The solid line is the
+45-degree line, and the dashed line is the 5\% critical value.}
+\label{fig:experiment-c-j-qq}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Rejection rates of the 5\% $J$-test}
+\label{tab:experiment-c-j-test}
+\begin{tabular}{r rr rrr}
+\toprule
+& \multicolumn{2}{c}{Valid instruments, $\chi^2_1$}
+& \multicolumn{3}{c}{Including invalid $Z_3$, $\chi^2_2$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+$n$ & Mean $J_n$ & Rejection & Mean $J_n$ & Mean $J_n/n$ & Rejection \\
+\midrule
+10  & 1.555 & 0.113 &  4.385 & 0.438 & 0.251 \\
+30  & 1.224 & 0.070 &  5.863 & 0.195 & 0.424 \\
+100 & 1.079 & 0.056 & 14.370 & 0.144 & 0.967 \\
+500 & 1.012 & 0.051 & 60.822 & 0.122 & 1.000 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note:} The $\chi^2_1$ benchmarks for the mean and the 5\% rejection
+rate are $1$ and $0.05$.
+\end{minipage}
+\end{table}
+
+The rejection rate is the share of the $R=2000$ replications in which
+$J_n>\chi^2_{\ell-k,0.95}$.  The test's null hypothesis is
+$H_0:\E[Z_ie_i]=0$, and the rejection rate has a different meaning depending
+on whether $H_0$ is true.
+
+With valid instruments, $H_0$ is true, so every rejection is a Type I error.
+The rejection rate therefore estimates the probability of a Type I error,
+whose nominal value is $5\%$.  At small $n$, $J_n$ is too large: the Q--Q
+points lie above the 45-degree line, and the Type I error rate is $11.3\%$ at
+$n=10$.  It falls to $5.1\%$ at $n=500$.
+
+With $Z_3$, $H_0$ is false, so failing to reject is a Type II error, and the
+rejection rate equals $1-\Pr(\text{Type II error})$, the power of the test.
+The Type II error rate falls from $74.9\%$ at $n=10$ to $0\%$ at $n=500$.  Hence the power rises from $25.1\%$ to $100\%$, and the
+Q--Q points move further away from the 45-degree line.
+
+
+\begin{remark}[Effect of the invalid instrument on $\widehat\beta_2$]
+Due to $\E[Z_{3i}e_i]\neq0$, both estimators converge to a pseudo-true value
+$\beta^{*}$ instead of $\beta_{2,0}=2$.  For 2SLS,
+\[
+  \beta^{*}_{2SLS}
+  =\bigl(\mathbf Q'\mathbf W_{2SLS}\mathbf Q\bigr)^{-1}
+   \mathbf Q'\mathbf W_{2SLS}\,\E[Z_iY_i],
+  \qquad \mathbf W_{2SLS}=\E[Z_iZ_i']^{-1}.
+\]
+For efficient GMM, $\mathbf W_{2SLS}$ is replaced by the inverse of the centered
+covariance of $Z_i(Y_i-X_i'\beta^{*}_{2SLS})$.  Using the $N_L=10^6$ sample,
+$\beta^{*}_2=2.138$ for 2SLS and $2.148$ for efficient GMM.  These are almost
+identical to the averages of the $2000$ simulated estimates at $n=500$
+($2.137$ and $2.147$ in Table~\ref{tab:experiment-c-invalid-distribution}),
+so the estimators indeed converge to $\beta^{*}_2$ rather than to 2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../../figure/experiment_c_invalid_beta2_histogram.pdf}
+\caption{Sampling distributions of $\widehat\beta_2$ with the invalid $Z_3$.
+The dark-red curve is the nominal $\Normal(2,[\mathbf V^{\mathrm{nom}}_m]_{22}/n)$
+density that treats $Z_3$ as valid.  The dashed and solid lines mark the true
+value 2 and the pseudo-true value $\beta^{*}_2$.}
+\label{fig:experiment-c-invalid-histogram}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{5pt}
+\caption{Part (ii) repeated with the invalid $Z_3$}
+\label{tab:experiment-c-invalid-distribution}
+\begin{tabular}{rlrrrrr}
+\toprule
+$n$ & Estimator & Sim.\ mean & $\beta^{*}_2$
+    & Sim.\ var. & Nominal var. & Coverage \\
+\midrule
+10  & 2SLS          & 2.174 & 2.138 & 0.3511 & 0.2585 & 0.720 \\
+30  & 2SLS          & 2.135 & 2.138 & 0.1107 & 0.0862 & 0.796 \\
+100 & 2SLS          & 2.134 & 2.138 & 0.0281 & 0.0258 & 0.771 \\
+500 & 2SLS          & 2.137 & 2.138 & 0.0059 & 0.0052 & 0.453 \\
+\addlinespace
+10  & Efficient GMM & 2.183 & 2.148 & 0.4024 & 0.2385 & 0.569 \\
+30  & Efficient GMM & 2.145 & 2.148 & 0.1103 & 0.0795 & 0.719 \\
+100 & Efficient GMM & 2.148 & 2.148 & 0.0308 & 0.0239 & 0.691 \\
+500 & Efficient GMM & 2.147 & 2.148 & 0.0073 & 0.0048 & 0.389 \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.9\textwidth}
+\footnotesize
+\textit{Note:} Nominal variance treats $Z_3$ as valid.  Coverage is the
+share of intervals $\widehat\beta_2\pm1.96\,\mathrm{ASE}(\widehat\beta_2)$
+that contain 2.
+\end{minipage}
+\end{table}
+
+The bias $\beta^{*}_2-2\approx0.14$ does not shrink, while the sampling
+standard deviation does.  Hence coverage falls to $45\%$ for 2SLS and $39\%$
+for efficient GMM at $n=500$.  Efficient weighting reduces variance only when
+the moment conditions are valid; it cannot fix an invalid one.
+\end{remark}
+
+\subsection*{C(iv) Summary of the asymptotic chain}
+
+\begingroup
+\small
+\begin{enumerate}[label=(\arabic*), leftmargin=*, itemsep=2pt, topsep=3pt]
+\item Experiment A begins with the scalar CLT: when the relevant moments are
+finite, a standardized sample mean converges to a standard normal
+distribution.
+\item Experiment B extends this result to the vector of moment conditions
+$g_i=Z_i e_i$: when $\mathbb E[g_i]=0$, the multivariate CLT gives
+$S_n=\sqrt n\,\overline g_n\xrightarrow{d}\Normal(0,\Omega)$.
+\item In Experiment C, the IV moment
+$\overline g_n(\beta)=n^{-1}\mathbf Z'(\mathbf Y-\mathbf X\beta)$ is already
+linear in $\beta$, so the GMM first-order condition gives an exact linear
+representation of $\sqrt n(\widehat\beta-\beta_0)$ in terms of
+$\sqrt n\,\overline g_n(\beta_0)$, the statistic studied in Experiment B; the
+vector CLT, LLN, and Slutsky's theorem then give asymptotic normality.
+\item The multivariate normal limit becomes a chi-square limit under the
+quadratic transformation
+$S_n'\Omega^{-1}S_n\xrightarrow{d}\chi^2_{\ell}$. Among the possible GMM weighting choices, the efficient weight matrix
+gives the smallest asymptotic covariance matrix.
+
+\item The Wald test concerns the parameter restriction
+$H_0:\beta_2=2$.  The 95\% confidence intervals attain coverage near
+95\% as $n$ grows, showing that the test has approximately correct size.
+\item The $J$-test concerns the validity of the moment conditions
+$H_0:\mathbb E[Z_i e_i]=0$.  Its rejection rate approaches 5\% with valid
+instruments, while its power approaches one after the invalid $Z_3$ is added,
+showing that J-test is consistent.
+\end{enumerate}
+\endgroup
+
+\appendix
+\section{Problem 6 R Code: Experiments A, B, and C}
+
+\begin{codebox}[]
+\inputminted[linenos=false,xleftmargin=0.5em]{r}{../code/metric_1B_hw1.R}
+\end{codebox}
+
+\section{Problem 4(d): When the $J$ Test Has No Power}
+
+Each instrument $Z_j$ implies its own IV estimand:
+\[
+\beta_j^*
+=
+\beta_0+
+\frac{\E[Z_j\varepsilon]}{\E[Z_jX]}.
+\]
+\begin{itemize}
+\item $\{Z_1,Z_2\}$ are both valid, so both point to the true $\beta_0$.
+In this case the $J$ test keeps its nominal size, e.g.\ it falsely rejects
+about 5\% of the time.
+\item $\{Z_3,Z_4\}$ are both invalid, but if they happen to point to the same
+wrong value,
+\[
+\beta_3^*=\beta_4^*=\beta^*\neq\beta_0,
+\]
+then both sample moments can be close to zero simultaneously at $\beta^*$.
+\end{itemize}
+Hence the $J$ test sees no contradiction between the two instruments and may
+fail to reject.  This is what it means for the $J$ test to have no power even
+when all instruments are invalid.  In other words, failing to reject the $J$
+test does not imply that the instruments are valid.
+
+\end{document}

@@ -102,7 +102,7 @@ ggsave(
 
 ### Question 5
 #### 5.2
-dt <- fread("hw/MROZ.csv", select = c(
+dt <- fread("hw/code/data/MROZ.csv", select = c(
   "lwage", "educ", "exper", "expersq", "motheduc", "fatheduc", "inlf"
 ))
 

@@ -1,0 +1,1106 @@
+\documentclass[12pt]{article}
+\usepackage{style_for_hw}
+\usepackage{mathrsfs}
+
+\title{Econometric Theory (I) A\\[0.5em]\large Problem Set 3}
+\author{Yin-Yun Li}
+\date{\today}
+
+\begin{document}
+
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{0.45em}
+
+\maketitle
+
+\section{Part I}
+
+Let $x_1,\ldots,x_n$ be iid Bernoulli$(p)$.
+
+\begin{enumerate}
+
+\item Write down the likelihood function of $p$.
+
+\begin{ansbox}
+\[
+    L(p)
+    =\prod_{i=1}^n f(x_i;p)
+    =p^{\sum_i x_i}(1-p)^{\sum_i(1-x_i)}.
+\]
+\end{ansbox}
+
+\item Derive the MLE estimator of $p$, $\widehat{p}_{mle}$.
+
+\begin{ansbox}
+The log-likelihood is
+\[
+    \mathcal{L}(p)=\log L(p)
+    =\sum_i x_i\log p+\sum_i(1-x_i)\log(1-p).
+\]
+The first-order condition is
+\[
+    \frac{\partial\mathcal{L}(p)}{\partial p}
+    =\sum_i x_i\frac{1}{p}
+      -\sum_i(1-x_i)\frac{1}{1-p}
+    \overset{*}{=}0.
+\]
+Since $\sum_i x_i=n\bar{x}$,
+\[
+    \frac{1}{p}n\bar{x}
+    -\frac{1}{1-p}n(1-\bar{x})
+    \overset{*}{=}0.
+\]
+Therefore,
+\[
+    \frac{1-p}{p}\overset{*}{=}\frac{1-\bar{x}}{\bar{x}},
+    \quad
+    \bar{x}-p\bar{x}\overset{*}{=}p-p\bar{x},
+\]
+and hence
+\[
+    \widehat{p}_{mle}=\bar{x}=\frac{1}{n}\sum_i x_i.
+\]
+\end{ansbox}
+
+\item Derive the variance of MLE, $\Var(\widehat{p}_{mle})$.
+
+\begin{ansbox}
+\[
+\begin{aligned}
+    \Var(\widehat{p}_{mle})
+    &=\Var\!\left(\frac{1}{n}\sum_i x_i\right)\\
+    &=\frac{1}{n^2}\sum_i\Var(x_i)\\
+    &=\frac{1}{n^2}n(p-p^2)\\
+    &=\frac{p(1-p)}{n}.
+\end{aligned}
+\]
+The second and the third equalities hold by i.i.d. sampling.
+\end{ansbox}
+
+\begin{pbox}
+\begin{remark}
+Let $\underline{\mathrm{CR}}$ denote the Cram\'er--Rao lower bound.
+$\widehat{p}$ is MVUE, i.e.,
+\[
+    \Var(\widehat{p})=\frac{1}{I_n(p)}=\underline{\mathrm{CR}}.
+\]
+For each observation $i$,
+\[
+    \mathcal{L}_i(p)=\log f_i(x_i;p)
+    =x_i\log p+(1-x_i)\log(1-p),
+\]
+and
+\[
+\begin{aligned}
+    I_i(p)
+    &=-\E_p\!\left(\frac{d^2\mathcal{L}_i(p)}{dp^2}\right)\\
+    &=-\E_p\!\left(-\frac{x_i}{p^2}
+      -\frac{1-x_i}{(1-p)^2}\right)\\
+    &=\frac{1}{p^2}p+\frac{1}{(1-p)^2}(1-p)\\
+    &=\frac{1}{p(1-p)}.
+\end{aligned}
+\]
+Clearly, $\widehat{p}$ is unbiased. Under the i.i.d. assumption,
+\[
+    I_n(p)=nI_i(p)=\frac{n}{p(1-p)}.
+\]
+Hence,
+\[
+    \underline{\mathrm{CR}}
+    =\{I_n(p)\}^{-1}=\frac{p(1-p)}{n}.
+\]
+\end{remark}
+\end{pbox}
+
+The definitions of the score and information functions, the information
+equality, and the MVUE lemma are provided in
+Appendix~\ref{app:score-information}.
+
+\end{enumerate}
+
+\section{Part II}
+
+Consider analysis for binary dependent variable $y$ where $y=1$ or $0$.
+
+\begin{enumerate}
+
+\item If we use a linear model
+$y=\mathbf{X}\boldsymbol{\beta}+\epsilon$, show $\epsilon$ is conditionally
+heteroskedastic.
+
+\begin{ansbox}
+Since $y$ is binary,
+\[
+    \E[y\mid\mathbf{X}]=\Pr(y=1\mid\mathbf{X}).
+\]
+Therefore,
+\[
+\begin{aligned}
+    \Var(y\mid\mathbf{X})
+    &=\E[y^2\mid\mathbf{X}]
+      -\bigl(\E[y\mid\mathbf{X}]\bigr)^2\\
+    &=\Pr(y=1\mid\mathbf{X})
+      \bigl[1-\Pr(y=1\mid\mathbf{X})\bigr].
+\end{aligned}
+\]
+\textcolor{red}{Under the linear model,
+$\E[y\mid\mathbf{X}]=\mathbf{X}\boldsymbol{\beta}$. Since
+$\mathbf{X}\boldsymbol{\beta}$ is fixed conditional on $\mathbf{X}$,
+$\Var(\epsilon\mid\mathbf{X})=\Var(y\mid\mathbf{X})
+=\mathbf{X}\boldsymbol{\beta}
+\bigl(1-\mathbf{X}\boldsymbol{\beta}\bigr)$, which generally varies with
+$\mathbf{X}$. Thus, $\epsilon$ is conditionally heteroskedastic.}
+\end{ansbox}
+
+\item If we use a Logit model,
+\[
+    \Pr(y=1\mid\mathbf{X})
+    =\Lambda(\mathbf{X}\boldsymbol{\beta})
+    =\frac{\exp(\mathbf{X}\boldsymbol{\beta})}
+      {1+\exp(\mathbf{X}\boldsymbol{\beta})},
+\]
+show the marginal effect,
+$\partial\E(y\mid\mathbf{X})/\partial\mathbf{X}$.
+
+\begin{ansbox}
+Let
+\[
+    \Lambda(t)=\frac{\exp(t)}{1+\exp(t)}.
+\]
+Then
+\[
+\begin{aligned}
+    \Lambda'(t)
+    &=\frac{\exp(t)(1+\exp(t))-\exp(t)^2}
+      {(1+\exp(t))^2}\\
+    &=\frac{\exp(t)}{(1+\exp(t))^2}\\
+    &=\Lambda(t)\bigl(1-\Lambda(t)\bigr).
+\end{aligned}
+\]
+\textcolor{red}{The Logit model specifies the conditional mean as}
+\[
+    \textcolor{red}{
+    \E[y\mid\mathbf{X}]
+    =\Pr(y=1\mid\mathbf{X})
+    =\Lambda(\mathbf{X}\boldsymbol{\beta}).}
+\]
+Let $t=\mathbf{X}\boldsymbol{\beta}$, so that
+$\partial t/\partial X_j=\beta_j$. Hence,
+\[
+\begin{aligned}
+    \frac{\partial\E[y\mid\mathbf{X}]}{\partial X_j}
+    &=\frac{\partial\Lambda(\mathbf{X}\boldsymbol{\beta})}
+      {\partial X_j}\\
+    &=\frac{\partial\Lambda(t)}{\partial t}\beta_j\\
+    &=\Lambda(t)\bigl(1-\Lambda(t)\bigr)\beta_j\\
+    &=\Pr(y=1\mid\mathbf{X})
+      \bigl[1-\Pr(y=1\mid\mathbf{X})\bigr]\beta_j.
+\end{aligned}
+\]
+Thus,
+\[
+    \nabla_{\mathbf{X}}\E[y\mid\mathbf{X}]
+    =\Pr(y=1\mid\mathbf{X})
+      \bigl[1-\Pr(y=1\mid\mathbf{X})\bigr]\boldsymbol{\beta}.
+\]
+\end{ansbox}
+
+\item If we study binary dependent variables by a random utility model,
+\[
+    U_a=\alpha_a+\beta_a x+\epsilon_a,
+    \qquad
+    U_b=\alpha_b+\beta_b x+\epsilon_b,
+\]
+and $y=1$ if $U_a>U_b$. Can we identify structural parameters
+$\alpha_a,\alpha_b,\beta_a$ and $\beta_b$ from the estimation result? If not,
+what can be identified? Also explain why we need to normalize the variance of
+$\epsilon_a$ and $\epsilon_b$ to one during estimation.
+
+\begin{ansbox}
+No, we cannot separately identify $\alpha_a,\alpha_b,\beta_a$, and $\beta_b$.
+\textcolor{red}{Instead, we can only identify
+the scaled differences under a distributional assumption.}
+
+To see this,
+\[
+\begin{aligned}
+    \Pr(y=1\mid x)
+    &=\Pr(U_a>U_b\mid x)\\
+    &=\Pr(\alpha_a+\beta_a x+\epsilon_a
+      >\alpha_b+\beta_b x+\epsilon_b\mid x)\\
+    &=\Pr\!\left(\epsilon_a-\epsilon_b
+      >(\alpha_b-\alpha_a)+(\beta_b-\beta_a)x\mid x\right).
+\end{aligned}
+\]
+Suppose $\epsilon_a$ and $\epsilon_b$ are i.i.d. normal, and let
+\[
+    \epsilon_a-\epsilon_b=\nu\sim\Normal(0,\sigma_\nu^2).
+\]
+Then
+\[
+\begin{aligned}
+    \Pr(y=1\mid\mathbf{X})
+    &=1-\Phi\!\left(
+      \frac{\mathbf{X}'(\boldsymbol{\theta}_b-
+      \boldsymbol{\theta}_a)}{\sigma_\nu}\right)\\
+    &=\Phi\!\left(
+      \frac{\mathbf{X}'(\boldsymbol{\theta}_a-
+      \boldsymbol{\theta}_b)}{\sigma_\nu}\right),
+      \qquad
+      \boldsymbol{\theta}_j=(\alpha_j,\beta_j)'.
+\end{aligned}
+\]
+In the data, we can simply regress $y$ on $\mathbf{X}$ via probit regression.
+
+We make two observations:
+\begin{enumerate}[label=(\arabic*)]
+    \item \textcolor{red}{Before normalizing the error scale, the data identify
+    only $(\boldsymbol{\theta}_a-\boldsymbol{\theta}_b)/\sigma_\nu$; after
+    normalization, we can identify the difference in $\boldsymbol{\theta}$.}
+    \item \textcolor{red}{The scale is normalized to one because multiplying
+    both utilities by the same positive constant does not affect an
+    individual's choice, so the magnitude of utility does not matter. In other
+    words, we cannot infer the intensity of utility from observational choice
+    data.}
+\end{enumerate}
+
+
+Similarly, suppose $\epsilon_a$ and $\epsilon_b$ follow i.i.d. T1EV. Then
+$\epsilon_a-\epsilon_b$ follows the logistic distribution, and
+\[
+    \Pr(y=1\mid\mathbf{X})
+    =\frac{\exp(\mathbf{X}'\boldsymbol{\theta}_a)}
+      {\exp(\mathbf{X}'\boldsymbol{\theta}_a)
+       +\exp(\mathbf{X}'\boldsymbol{\theta}_b)}.
+\]
+The rest of the argument is the same.
+\end{ansbox}
+
+\begin{pbox}
+\begin{remark}
+The random utility model is very insightful from the perspective of causal
+inference. Example: Roy model.
+\end{remark}
+\end{pbox}
+
+\end{enumerate}
+
+\section{Part III}
+
+The random variable $Y$ comes from i.i.d. Poisson distribution, i.e.,
+\[
+    P(Y=y)=\frac{\lambda^y e^{-\lambda}}{y!}.
+\]
+
+\begin{enumerate}
+
+\item Obtain the log-likelihood function for a random sample of $n$
+observations, i.e., $(y_1,y_2,\ldots,y_n)$.
+
+\begin{ansbox}
+\[
+\begin{aligned}
+    \mathcal{L}_n(\lambda)
+    &=\sum_{i=1}^n\log P(Y_i=y_i;\lambda)\\
+    &=\sum_{i=1}^n
+      \left[y_i\log\lambda-\lambda-\log(y_i!)\right].
+\end{aligned}
+\]
+\end{ansbox}
+
+\item Obtain the maximum likelihood estimator of $\lambda$.
+
+\begin{ansbox}
+The first-order condition is
+\[
+    \frac{d\mathcal{L}_n(\lambda)}{d\lambda}
+    =\frac{\sum_i y_i}{\lambda}-n
+    \overset{*}{=}0.
+\]
+Therefore,
+\[
+    \widehat{\lambda}_{mle}
+    =\frac{\sum_i y_i}{n}
+    =\bar{y}.
+\]
+\end{ansbox}
+
+\item Explain how to estimate the variance of the MLE estimator for
+$\lambda$.
+
+\begin{ansbox}
+\[
+\begin{aligned}
+    \Var(\widehat{\lambda}_{mle})
+    =\Var\!\left(\frac{\sum_i y_i}{n}\right)
+    =\frac{1}{n^2}\,n\Var(y_i)
+    =\frac{\lambda}{n}.
+\end{aligned}
+\]
+The second equality holds by i.i.d. sampling. Plug in
+$\widehat{\lambda}_{mle}$; then we have the plug-in estimator
+\[
+    \widehat{\Var}(\widehat{\lambda}_{mle})
+    =\frac{\widehat{\lambda}_{mle}}{n}.
+\]
+\end{ansbox}
+
+\begin{gbox}
+\begin{property}[Moments of the Poisson distribution]
+Let $Y$ be the random variable of a Poisson distribution. Then
+$\E[Y]=\lambda$ and $\Var(Y)=\lambda$.
+\end{property}
+\end{gbox}
+
+\begin{pf}
+\[
+\begin{aligned}
+    \E[Y]
+    &=\sum_{k=0}^{\infty} k\Pr(Y=k)\\
+    &=\sum_{k=1}^{\infty}k\frac{\lambda^ke^{-\lambda}}{k!}\\
+    &=\lambda e^{-\lambda}
+      \sum_{k=1}^{\infty}\frac{\lambda^{k-1}}{(k-1)!}\\
+    &=\lambda e^{-\lambda}
+      \sum_{k=0}^{\infty}\frac{\lambda^k}{k!}\\
+    &=\lambda e^{-\lambda}e^\lambda
+    =\lambda.
+\end{aligned}
+\]
+
+Also,
+\[
+\begin{aligned}
+    \E[Y^2]
+    &=\sum_{k=1}^{\infty}k^2\frac{\lambda^ke^{-\lambda}}{k!}\\
+    &=\lambda e^{-\lambda}
+      \sum_{k=1}^{\infty}\frac{k\lambda^{k-1}}{(k-1)!}\\
+    &=\lambda e^{-\lambda}\frac{d}{d\lambda}
+      \left[\sum_{k=1}^{\infty}
+      \frac{\lambda^k}{(k-1)!}\right]\\
+    &=\lambda e^{-\lambda}\frac{d}{d\lambda}(\lambda e^\lambda)\\
+    &=\lambda e^{-\lambda}(e^\lambda+\lambda e^\lambda)\\
+    &=\lambda+\lambda^2.
+\end{aligned}
+\]
+The third equality holds since $e^x$ is real analytic on
+$(-\infty,\infty)$. Therefore,
+\[
+    \Var(Y)=\E[Y^2]-\E[Y]^2=\lambda.
+\]
+\end{pf}
+
+\item If we formulate $\lambda$ by $\exp(\mathbf{X}\boldsymbol{\beta})$,
+then we obtain
+$\log(\E(Y\mid\mathbf{X}))=\mathbf{X}\boldsymbol{\beta}$, the so-called
+Poission regression. Please write down the log-likelihood function of
+$\boldsymbol{\beta}$ and discuss why a numerical method such as Newton method
+is needed to obtain the MLE of $\boldsymbol{\beta}$?
+
+\begin{ansbox}
+Suppose
+\[
+    Y_i\mid\mathbf{X}_i
+    \sim\operatorname{Poisson}\!\left(
+      e^{\mathbf{X}_i'\boldsymbol{\beta}}\right)
+    \qquad\text{and}\qquad
+    \log\E[Y_i\mid\mathbf{X}_i]
+    =\mathbf{X}_i'\boldsymbol{\beta}.
+\]
+Then
+\[
+    \E[Y_i\mid\mathbf{X}_i]
+    =e^{\mathbf{X}_i'\boldsymbol{\beta}},
+\]
+and
+\[
+\begin{aligned}
+    f(y_i\mid\mathbf{x}_i,\boldsymbol{\beta})
+    &=\frac{\E[Y_i\mid\mathbf{X}_i]^{y_i}
+      e^{-\E[Y_i\mid\mathbf{X}_i]}}{y_i!}\\
+    &=\frac{e^{\mathbf{X}_i'\boldsymbol{\beta}y_i}
+      e^{-e^{\mathbf{X}_i'\boldsymbol{\beta}}}}{y_i!}.
+\end{aligned}
+\]
+The log-likelihood is
+\[
+\begin{aligned}
+    \mathcal{L}(\boldsymbol{\beta})
+    &=\sum_{i=1}^n
+      \log f(y_i\mid\mathbf{x}_i,\boldsymbol{\beta})\\
+    &=\sum_{i=1}^n
+      \left[\mathbf{X}_i'\boldsymbol{\beta}y_i
+      -e^{\mathbf{X}_i'\boldsymbol{\beta}}-\log(y_i!)\right].
+\end{aligned}
+\]
+Thus,
+\[
+    \frac{\partial\mathcal{L}}{\partial\boldsymbol{\beta}}
+    =\sum_{i=1}^n\mathbf{X}_i
+      \left(y_i-e^{\mathbf{X}_i'\boldsymbol{\beta}}\right)
+    \overset{*}{=}\mathbf{0}.
+\]
+The FOC is a system of nonlinear equations in $\boldsymbol{\beta}$, which
+cannot guarantee the closed-form solution in general. Hence, we use a
+numerical method to estimate $\boldsymbol{\beta}$.
+The Newton update and its local-contraction argument are provided in
+Appendix~\ref{app:newton-contraction}.
+\end{ansbox}
+
+
+
+\enlargethispage{1.5\baselineskip}
+\item Many colleges and universities in U.S. have ``Greek letter
+organizations,'' i.e., fraternities and sororities. These organizations are
+often known for their social events, especially parties with alcohol. We have
+unique data from one U.S. university in which fraternity and sorority members
+were surveyed. Please use the data \varname{collegehookup} downloaded from NTU Cool
+to study how the number of hookups is related to student's characteristics,
+i.e., provide estimation result and interpretation. You should use the
+Poission regression as the dependent variable is count number. Try to code the
+maximum likelihood estimator by yourself. Variable descriptions are in the
+Table below.
+
+
+\begin{ansbox}
+The dependent variable is \varname{hookup_sum}. 
+The regressor matrix contains an intercept and all individual characteristics, excluding
+\varname{greek_group} and \varname{greek_house};
+\textcolor{red}{\varname{ParentsDivorce} is recoded so that $1$ denotes
+divorced and $0$ denotes not divorced.}
+
+I used Newton, BHHH, Nelder--Mead, and BFGS to estimate the parameters. The
+numerical-method comparison is reported in
+Appendix~\ref{app:estimation-comparison}; the hand-coded estimates are
+confirmed using \texttt{GLM.jl}. The complete Julia code is attached in
+Appendix~\ref{app:julia-code}.
+
+Because outcomes may be correlated within Greek groups or houses, columns (2)
+and (3) report CR1 clustered standard errors as robustness check. 
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular*}{0.97\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+& \multicolumn{3}{c}{Dependent variable: \varname{hookup_sum}}\\
+\cmidrule(lr){2-4}
+& (1) & (2) & (3)\\
+\midrule
+\varname{Gender} & $-0.089\ (0.076)$ & $-0.089\ (0.150)$ & $-0.089\ (0.152)$\\
+\varname{Age} & $-0.019\ (0.029)$ & $-0.019\ (0.105)$ & $-0.019\ (0.102)$\\
+\varname{college_dad} & $0.536^{***}\ (0.169)$ & $0.536\ (0.497)$ & $0.536\ (0.494)$\\
+\varname{college_mom} & $-0.651^{***}\ (0.122)$ & $-0.651^{**}\ (0.301)$ & $-0.651^{**}\ (0.304)$\\
+\varname{hookup_highschool} & $0.053^{***}\ (0.003)$ & $0.053^{***}\ (0.007)$ & $0.053^{***}\ (0.007)$\\
+\varname{ParentsDivorce} & \textcolor{red}{$-0.659^{***}\ (0.102)$} & \textcolor{red}{$-0.659^{***}\ (0.234)$} & \textcolor{red}{$-0.659^{***}\ (0.228)$}\\
+\varname{Siblings} & $0.198^{***}\ (0.032)$ & $0.198^{**}\ (0.076)$ & $0.198^{**}\ (0.077)$\\
+\midrule
+Race controls & Yes & Yes & Yes\\
+BMI controls & Yes & Yes & Yes\\
+S.E. type & Model-based & \varname{greek_group} & \varname{greek_house}\\
+Observations & $233$ & $233$ & $233$\\
+\bottomrule
+\end{tabular*}
+\par\vspace{0.25em}
+\begin{minipage}{0.97\linewidth}
+\tiny
+\textit{Notes:} Parentheses contain standard errors. Column (1) is
+model-based; columns (2) and (3) use CR1 standard errors clustered by
+\varname{greek_group} and \varname{greek_house}. Clustered $p$-values use
+$t_{G-1}$. The complete results and the interpretation of Poisson
+coefficients are in Appendix~\ref{app:full-regression-results}. $^{*}p<0.10$,
+$^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{center}
+\vspace{-0.4em}
+\enlargethispage{3\baselineskip}
+
+We make four observations:
+\begin{enumerate}[label=(\alph*),leftmargin=1.7em,itemsep=0.08em,
+  parsep=0pt,topsep=0.15em]
+\item The estimate $\widehat\beta=0.053$ means that one additional hookup in
+high school is associated with $5.5\%$ more expected hookups in the current
+semester, holding the other regressors fixed.
+\item Individuals whose mothers have a college degree are
+associated with fewer hookups, even with standard errors clustered by
+\varname{greek_group} or \varname{greek_house}. This runs against a simple
+``hidden curriculum'' story; the positive association for fathers is not
+statistically significant under either clustered specification.
+\item People with more siblings tend to have more hookups, perhaps because
+they learn how to socialize from their siblings relative to only children.
+\item \textcolor{red}{The estimate $\widehat\beta=-0.659$ means that students
+whose parents are divorced have $48.2\%$ fewer expected hookups than students
+whose parents are not divorced, holding the other regressors fixed.}
+\end{enumerate}
+\end{ansbox}
+
+\newpage
+\item Following the previous question, please use the same data to study if
+there exist peer effects from the same fraternity (sorority) house on hookup.
+
+\begin{ansbox}
+\textcolor{red}{We construct a leave-one-out peer-exposure measure to study
+peer effects.}
+For each Greek house $h$, define
+\[
+    \overline y_{-i,h}
+    :=\frac{\sum_{j\in h(i)}y_j-y_i}{n_{h(i)}-1}.
+\]
+This is the average number of hookups among individual $i$'s peers, excluding
+individual $i$. Singleton houses are excluded because $n_{h(i)}-1=0$.
+I estimate the Poisson specification
+\[
+    \E[y_i\mid\overline y_{-i,h},\mathbf X_i]
+    =\exp\!\left(\alpha\overline y_{-i,h}
+      +\mathbf X_i'\boldsymbol{\beta}\right).
+\]
+For comparison, column (1) reports model-based Poisson standard errors, while
+column (2) clusters the standard errors by \varname{greek_house}, since members
+of the same house may share common shocks.
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{0.82}
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+& \multicolumn{2}{c}{House peers}\\
+\cmidrule(l){2-3}
+& Model-based & Cluster: house\\
+& (1) & (2)\\
+\midrule
+Leave-one-out peer exposure & $0.001\ (0.022)$ & $0.001\ (0.072)$\\
+\varname{Gender} & $-0.086\ (0.078)$ & $-0.086\ (0.169)$\\
+\varname{Age} & $-0.013\ (0.030)$ & $-0.013\ (0.104)$\\
+\varname{college_dad} & $0.509^{***}\ (0.172)$ & $0.509\ (0.504)$\\
+\varname{college_mom} & $-0.645^{***}\ (0.123)$ & $-0.645^{*}\ (0.312)$\\
+\varname{hookup_highschool} & $0.054^{***}\ (0.003)$ & $0.054^{***}\ (0.007)$\\
+\varname{ParentsDivorce} & \textcolor{red}{$-0.677^{***}\ (0.102)$} & \textcolor{red}{$-0.677^{***}\ (0.229)$}\\
+\varname{Siblings} & $0.200^{***}\ (0.033)$ & $0.200^{***}\ (0.067)$\\
+\midrule
+Race controls & Yes & Yes\\
+BMI controls & Yes & Yes\\
+S.E. type & Model-based & \varname{greek_house}\\
+Observations & $227$ & $227$\\
+\bottomrule
+\end{tabular*}
+\par\vspace{0.1em}
+\begin{minipage}{0.94\linewidth}
+\scriptsize
+\textit{Notes:} Parentheses contain standard errors. Column (1) is model-based;
+column (2) uses CR1 standard errors clustered by \varname{greek_house}, with
+$p$-values based on $t_{G-1}$. The complete results are in
+Appendix~\ref{app:full-regression-results}. $^{*}p<0.10$,
+$^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{center}
+
+The peer-exposure coefficient is close to zero and statistically insignificant,
+so the data provide no evidence of a within-house peer association. The estimate
+does not have a causal interpretation for three reasons:
+\begin{enumerate}[label=(\arabic*),leftmargin=1.7em,itemsep=0pt,
+  parsep=0pt,topsep=0.1em]
+\item \textit{Sorting:} Students may select houses nonrandomly, so peer exposure
+is correlated with unobserved individual characteristics.
+\item \textit{Common shocks:} House-level events may affect the hookup outcomes
+of all members.
+\item \textit{Reflection problem:} Individual and peer outcomes are jointly
+determined, so the direction of influence cannot be separated.
+\end{enumerate}
+\end{ansbox}
+\end{enumerate}
+
+
+
+\begin{center}
+\vspace{-0.3em}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Variable & Definition\\
+\midrule
+\varname{hookup_sum} & Number of hookups in this semester\\
+\varname{greek_group} & Group index of greek house\\
+\varname{greek_house} & Index of greek house\\
+\varname{Gender} & Male=1 \& Female=0\\
+\varname{Age} & Age\\
+\varname{Hisp} & Dummy for Hispanic\\
+\varname{Black} & Dummy for Black\\
+\varname{Asian} & Dummy for Asian\\
+\varname{Native} & Dummy for Native American\\
+\varname{Mideast} & Dummy for Mideast\\
+\varname{BMI} & Body BMI index\\
+\varname{BMI2} & Body BMI index square\\
+\varname{college_dad} & Dummy of whether father has a college degree or not\\
+\varname{college_mom} & Dummy of whether mother has a college degree or not\\
+\varname{hookup_highschool} & Number of hookups in high school\\
+\varname{ParentsDivorce} & Dummy of whether parents are divorced or not\\
+\varname{Siblings} & Number of siblings\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.88\linewidth}
+\footnotesize
+\textit{Note:} \varname{Siblings} appears in the data but is not listed in the
+problem set's variable-description table; I include it in the analysis.
+\end{minipage}
+\end{center}
+
+
+
+
+\clearpage
+\appendix
+\noindent\textit{Disclosure: I developed the proofs myself with assistance
+from AI.}
+\par\medskip
+
+\section{Julia code for Part III}
+\label{app:julia-code}
+
+\begin{codebox}[Julia code for Part III]
+\inputminted[linenos=false,xleftmargin=0.5em]{julia}{../code/hw3_code.jl}
+\end{codebox}
+
+\clearpage
+\section{Score, information, and the MVUE result}
+\label{app:score-information}
+
+\begin{bbox}
+\begin{definition}[Score and Fisher information]
+Let $Y_i\sim f(y_i;\boldsymbol{\theta})$, where
+$\boldsymbol{\theta}\in\mathbb{R}^k$, and let
+$\mathcal{L}_i(\boldsymbol{\theta})=\log f(Y_i;\boldsymbol{\theta})$.
+The score function and Fisher information matrix are, respectively,
+\[
+\begin{aligned}
+    \mathbf{S}_i(\boldsymbol{\theta})
+    &=\frac{\partial\mathcal{L}_i(\boldsymbol{\theta})}
+      {\partial\boldsymbol{\theta}},\\
+    \mathcal{I}_i(\boldsymbol{\theta})
+    &:=\Var_{\boldsymbol{\theta}}
+      [\mathbf{S}_i(\boldsymbol{\theta})].
+\end{aligned}
+\]
+\end{definition}
+\end{bbox}
+
+\begin{thmbox}[Information equality]
+If the model is correctly specified, under regular conditions, then
+\[
+    \E_{\boldsymbol{\theta}}
+      [\mathbf{S}_i(\boldsymbol{\theta})]=\mathbf{0},
+\]
+and
+\[
+\begin{aligned}
+    \mathcal{I}_i(\boldsymbol{\theta})
+    &=\E_{\boldsymbol{\theta}}\!\left[
+      \mathbf{S}_i(\boldsymbol{\theta})
+      \mathbf{S}_i(\boldsymbol{\theta})'\right]\\
+    &=-\E_{\boldsymbol{\theta}}\!\left[
+      \frac{\partial^2\mathcal{L}_i(\boldsymbol{\theta})}
+      {\partial\boldsymbol{\theta}\,
+       \partial\boldsymbol{\theta}'}\right].
+\end{aligned}
+\]
+\end{thmbox}
+
+
+
+\begin{pfbox}
+Suppose $\operatorname{supp}(Y_i;\boldsymbol{\theta})$ is independent of
+$\boldsymbol{\theta}$,
+\[
+    \left|\frac{\partial f(y;\boldsymbol{\theta})}
+      {\partial\theta_j}\right|\leq g_j(y),
+    \qquad
+    \int g_j(y)\,dy<\infty,
+\]
+and $\int f(y;\boldsymbol{\theta})\,dy=1$. By the dominated convergence
+theorem,
+\[
+    \int\frac{\partial f(y;\boldsymbol{\theta})}
+      {\partial\theta_j}\,dy=0.
+\]
+For notational convenience, let
+\[
+    \mathbf{H}_i(\boldsymbol{\theta})
+    :=\frac{\partial^2\mathcal{L}_i(\boldsymbol{\theta})}
+      {\partial\boldsymbol{\theta}\,
+       \partial\boldsymbol{\theta}'},
+\]
+and let $H_{jk}$ denote its $(j,k)$ entry.
+Since
+\[
+    S_j(y;\boldsymbol{\theta})
+    =\frac{\partial\log f(y;\boldsymbol{\theta})}
+      {\partial\theta_j}
+    =\frac{1}{f(y;\boldsymbol{\theta})}
+      \frac{\partial f(y;\boldsymbol{\theta})}{\partial\theta_j},
+\]
+we have
+\[
+    \int S_j(y;\boldsymbol{\theta})
+      f(y;\boldsymbol{\theta})\,dy
+    =\E_{\boldsymbol{\theta}}[S_j]=0.
+\]
+Next, differentiate with respect to $\theta_k$ using the dominated convergence
+theorem and the chain rule:
+\[
+\begin{aligned}
+    0
+    &=\frac{\partial}{\partial\theta_k}
+      \int S_j f\,dy\\
+    &=\int\left(\frac{\partial S_j}{\partial\theta_k}f
+      +S_j\frac{\partial f}{\partial\theta_k}\right)dy\\
+    &=\int(H_{jk}+S_jS_k)f\,dy\\
+    &=\E_{\boldsymbol{\theta}}[H_{jk}]
+      +\E_{\boldsymbol{\theta}}[S_jS_k].
+\end{aligned}
+\]
+Hence, for every pair $(j,k)$,
+\[
+    -\E_{\boldsymbol{\theta}}[H_{jk}]
+    =\E_{\boldsymbol{\theta}}[S_jS_k].
+\]
+In matrix form,
+\[
+    -\E_{\boldsymbol{\theta}}[\mathbf{H}_i]
+    =\E_{\boldsymbol{\theta}}[\mathbf{S}_i\mathbf{S}_i']
+    =\Var(\mathbf{S}_i(\boldsymbol{\theta}))
+    =\mathcal{I}_i(\boldsymbol{\theta}).
+\]
+\end{pfbox}
+
+\begin{gbox}
+\begin{corollary}[Information for an i.i.d. sample]
+Given $\{Y_i\}_{i=1}^n\iid f(y_i;\boldsymbol{\theta})$, let
+\[
+\begin{aligned}
+    \mathcal{L}_n(\boldsymbol{\theta})
+    &=\sum_i\mathcal{L}_i
+      =\sum_i\log f(y_i;\boldsymbol{\theta}),\\
+    \mathbf{S}_n(\boldsymbol{\theta})
+    &=\sum_{i=1}^n\mathbf{S}_i(\boldsymbol{\theta}),\\
+    \mathbf{H}_n(\boldsymbol{\theta})
+    &:=\frac{\partial^2\mathcal{L}_n(\boldsymbol{\theta})}
+      {\partial\boldsymbol{\theta}\,
+       \partial\boldsymbol{\theta}'},\\
+    \mathcal{I}_n(\boldsymbol{\theta})
+    &:=\Var_{\boldsymbol{\theta}}
+      [\mathbf{S}_n(\boldsymbol{\theta})].
+\end{aligned}
+\]
+By independence and identical distribution,
+\[
+\begin{aligned}
+    \mathcal{I}_n(\boldsymbol{\theta})
+    &=\sum_{i=1}^n
+      \Var_{\boldsymbol{\theta}}
+      [\mathbf{S}_i(\boldsymbol{\theta})]\\
+    &=n\mathcal{I}_i(\boldsymbol{\theta}).
+\end{aligned}
+\]
+Hence, by the information equality,
+\[
+    \mathcal{I}_n(\boldsymbol{\theta})
+    =\E_{\boldsymbol{\theta}}[\mathbf{S}_n\mathbf{S}_n']
+    =-\E_{\boldsymbol{\theta}}[\mathbf{H}_n].
+\]
+\end{corollary}
+\end{gbox}
+
+
+\begin{pbox}
+\begin{lemma}[MVUE]
+Suppose $\E(\widehat{\theta})=\theta$. The Cram\'er--Rao inequality reduces
+to
+\[
+    \Var(\widehat{\theta})\geq\frac{1}{I_n(\theta)},
+\]
+\textcolor{red}{Thus, $\underline{\mathrm{CR}}=1/I_n(\theta)$ is the Cram\'er--Rao lower bound.
+If an unbiased estimator satisfies
+$\Var(\widehat{\theta})=1/I_n(\theta)$, it attains this lower bound and is
+MVUE.}
+\end{lemma}
+\end{pbox}
+
+\section{Newton's method and local contraction}
+\label{app:newton-contraction}
+
+\noindent\textit{Newton method.}
+Let $Q(\boldsymbol{\beta})=-\mathcal{L}(\boldsymbol{\beta})$. Take an initial
+point $\boldsymbol{\beta}_0$, and consider the second-order Taylor expansion
+\[
+\begin{aligned}
+    Q(\boldsymbol{\beta})
+    \approx \widetilde{Q}(\boldsymbol{\beta})
+    &=Q(\boldsymbol{\beta}_s)
+      +\nabla Q(\boldsymbol{\beta}_s)'
+       (\boldsymbol{\beta}-\boldsymbol{\beta}_s)\\
+    &\quad+\frac{1}{2}
+      (\boldsymbol{\beta}-\boldsymbol{\beta}_s)'
+      H(\boldsymbol{\beta}_s)
+      (\boldsymbol{\beta}-\boldsymbol{\beta}_s).
+\end{aligned}
+\]
+Then
+\[
+    \frac{\partial\widetilde{Q}(\boldsymbol{\beta})}
+      {\partial\boldsymbol{\beta}}
+    =\nabla Q(\boldsymbol{\beta}_s)
+      +H(\boldsymbol{\beta}_s)
+       (\boldsymbol{\beta}-\boldsymbol{\beta}_s)
+    \overset{*}{=}\mathbf{0},
+\]
+so
+\[
+    \boldsymbol{\beta}
+    =\boldsymbol{\beta}_s
+      -H(\boldsymbol{\beta}_s)^{-1}
+       \nabla Q(\boldsymbol{\beta}_s).
+\]
+Iteratively, we have
+\[
+    \boldsymbol{\beta}_{s+1}
+    =\boldsymbol{\beta}_s-H(\boldsymbol{\beta}_s)^{-1}
+      \nabla Q(\boldsymbol{\beta}_s),
+\]
+and obtain $\widehat{\boldsymbol{\beta}}_{mle}$.
+
+\begin{thmbox}[Local contraction of Newton's method]
+Suppose $\widehat{\boldsymbol{\beta}}_{mle}$ exists and is finite,
+$Q\in C^3$ near $\widehat{\boldsymbol{\beta}}_{mle}$, and $H$ is invertible.
+Then the Newton map
+\[
+    T(\boldsymbol{\beta})
+    =\boldsymbol{\beta}-H(\boldsymbol{\beta})^{-1}
+      \nabla Q(\boldsymbol{\beta})
+\]
+is a contraction on a sufficiently small closed ball around
+$\widehat{\boldsymbol{\beta}}_{mle}$.
+\end{thmbox}
+
+\begin{pfbox}
+Suppose $\widehat{\boldsymbol{\beta}}_{mle}$ exists and is finite,
+$Q\in C^3$ near $\widehat{\boldsymbol{\beta}}_{mle}$, and $H$ is invertible.
+Let $\boldsymbol{\beta}^{*}=\widehat{\boldsymbol{\beta}}_{mle}$ and define
+\[
+    T(\boldsymbol{\beta})
+    =\boldsymbol{\beta}-H(\boldsymbol{\beta})^{-1}
+      g(\boldsymbol{\beta}),
+    \quad
+    g(\boldsymbol{\beta})=\nabla Q(\boldsymbol{\beta}),
+    \quad
+    H(\boldsymbol{\beta})=Dg(\boldsymbol{\beta})
+      =\nabla^2Q(\boldsymbol{\beta}).
+\]
+\begin{samepage}
+Because $Q$ is the negative log-likelihood, the interior minimizer
+$\boldsymbol{\beta}^{*}$ satisfies the first-order condition
+\[
+    g(\boldsymbol{\beta}^{*})
+    =\nabla Q(\boldsymbol{\beta}^{*})=\mathbf{0}.
+\]
+\end{samepage}
+For an arbitrary direction $\mathbf{v}$, the product rule gives
+\[
+\begin{aligned}
+    DT(\boldsymbol{\beta})[\mathbf{v}]
+    &:=\left.\frac{d}{dt}T(\boldsymbol{\beta}+t\mathbf v)\right|_{t=0}\\
+    &=\mathbf{v}
+      -D(H^{-1})(\boldsymbol{\beta})[\mathbf{v}]\,
+       g(\boldsymbol{\beta})
+      -H(\boldsymbol{\beta})^{-1}
+       Dg(\boldsymbol{\beta})[\mathbf{v}]\\
+    &=\mathbf{v}
+      -D(H^{-1})(\boldsymbol{\beta})[\mathbf{v}]\,
+       g(\boldsymbol{\beta})
+      -\underbrace{H(\boldsymbol{\beta})^{-1}
+       H(\boldsymbol{\beta})\mathbf{v}}_{=\mathbf{v}}\\
+    &=-D(H^{-1})(\boldsymbol{\beta})[\mathbf{v}]\,
+       g(\boldsymbol{\beta}).
+\end{aligned}
+\]
+At $\boldsymbol{\beta}=\boldsymbol{\beta}^{*}$, the last term vanishes
+because $g(\boldsymbol{\beta}^{*})=\mathbf{0}$. Therefore,
+\[
+    DT(\boldsymbol{\beta}^{*})[\mathbf{v}]=\mathbf{0}
+    \quad\text{for every }\mathbf{v},
+\]
+so $DT(\boldsymbol{\beta}^{*})=\mathbf{0}.$
+
+Moreover, by continuity of $DT$, fix $q\in(0,1)$. There exists $\delta>0$
+such that
+\[
+    \sup_{\|\boldsymbol{\gamma}
+      -\boldsymbol{\beta}^{*}\|<\delta}
+      \|DT(\boldsymbol{\gamma})\|\leq q<1.
+\]
+Choose $r<\delta$ and set
+\[
+    B=\left\{\boldsymbol{\beta}:
+      \|\boldsymbol{\beta}
+      -\boldsymbol{\beta}^{*}\|\leq r\right\}.
+\]
+Take $\boldsymbol{\beta},\widetilde{\boldsymbol{\beta}}\in B$ and let
+$\mathbf{h}=\boldsymbol{\beta}-\widetilde{\boldsymbol{\beta}}$.
+Parameterize the segment by
+$\widetilde{\boldsymbol{\beta}}+t\mathbf{h}$, $t\in[0,1]$. By the chain
+rule and the fundamental theorem of calculus,
+\[
+    T(\boldsymbol{\beta})-T(\widetilde{\boldsymbol{\beta}})
+    =\int_0^1 DT(\widetilde{\boldsymbol{\beta}}+t\mathbf{h})
+      \mathbf{h}\,dt.
+\]
+Therefore,
+\[
+\begin{aligned}
+    \|T(\boldsymbol{\beta})-T(\widetilde{\boldsymbol{\beta}})\|
+    &\leq\int_0^1
+      \|DT(\widetilde{\boldsymbol{\beta}}+t\mathbf{h})\|
+      \|\mathbf{h}\|\,dt\\
+    &\leq q\int_0^1\|\mathbf{h}\|\,dt\\
+    &=q\|\boldsymbol{\beta}-\widetilde{\boldsymbol{\beta}}\|.
+\end{aligned}
+\]
+\textcolor{red}{Because
+$T(\boldsymbol{\beta}^{*})=\boldsymbol{\beta}^{*}$, for every
+$\boldsymbol{\beta}\in B$,
+\[
+    \|T(\boldsymbol{\beta})-\boldsymbol{\beta}^{*}\|
+    \leq q\|\boldsymbol{\beta}-\boldsymbol{\beta}^{*}\|
+    \leq qr<r.
+\]
+Hence, $T(B)\subseteq B$.} Thus, $T:B\to B$ is a contraction, and $B$ is
+complete. By the contraction mapping theorem, $T$ has a unique fixed point in
+$B$. This fixed point is
+$\boldsymbol{\beta}^{*}=\widehat{\boldsymbol{\beta}}_{mle}$ because
+$g(\boldsymbol{\beta}^{*})=\mathbf{0}$ implies
+$T(\boldsymbol{\beta}^{*})=\boldsymbol{\beta}^{*}$.
+
+Note that $B$ may be very small. The algorithm is likely to succeed when the
+initial value is close enough to $\widehat{\boldsymbol{\beta}}_{mle}$
+(``locally'' convergence).
+\end{pfbox}
+
+\section{Numerical-estimation comparison}
+\label{app:estimation-comparison}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Iterations & Log-likelihood & Max. difference from Newton\\
+\midrule
+Newton       & $6$    & $-862.527$ & $0$\\
+BHHH         & $281$  & $-862.527$ & $2.70\times10^{-7}$\\
+Nelder--Mead & $3125$ & $-862.527$ & $1.12\times10^{-5}$\\
+BFGS         & $24$   & $-862.527$ & $8.77\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All four methods converged. The maximum absolute coefficient difference
+between the hand-coded Newton estimates and the \texttt{GLM.jl} estimates is
+$1.68\times10^{-6}$.
+
+\clearpage
+\section{Full regression results}
+\label{app:full-regression-results}
+
+\begin{center}
+\fontsize{8.1}{8.5}\selectfont
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular*}{0.99\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Question 5: Baseline model}
+& \multicolumn{2}{c}{Question 6: House peers}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+& Model-based & Cluster: group & Cluster: house
+& Model-based & Cluster: house\\
+& (1) & (2) & (3) & (4) & (5)\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Peer exposure}}\\[0.25em]
+Leave-one-out peer exposure & --- & --- & --- & $0.001$ & $0.001$\\
+                            &     &     &     & $(0.022)$ & $(0.072)$\\
+\addlinespace[0.35em]
+\multicolumn{6}{@{}l}{\textit{Basic demographics}}\\[0.25em]
+\varname{Gender} & $-0.089$ & $-0.089$ & $-0.089$ & $-0.086$ & $-0.086$\\
+                 & $(0.076)$ & $(0.150)$ & $(0.152)$ & $(0.078)$ & $(0.169)$\\
+\varname{Age} & $-0.019$ & $-0.019$ & $-0.019$ & $-0.013$ & $-0.013$\\
+              & $(0.029)$ & $(0.105)$ & $(0.102)$ & $(0.030)$ & $(0.104)$\\
+\addlinespace[0.35em]
+\multicolumn{6}{@{}l}{\textit{Race and ethnicity}}\\[0.25em]
+\varname{Hisp} & $-0.954^{***}$ & $-0.954^{**}$ & $-0.954^{**}$ & $-1.025^{***}$ & $-1.025^{**}$\\
+               & $(0.156)$ & $(0.384)$ & $(0.383)$ & $(0.161)$ & $(0.386)$\\
+\varname{Black} & $-1.272^{***}$ & $-1.272$ & $-1.272^{*}$ & $-1.283^{***}$ & $-1.283$\\
+                & $(0.381)$ & $(0.787)$ & $(0.724)$ & $(0.394)$ & $(0.925)$\\
+\varname{Asian} & $0.049$ & $0.049$ & $0.049$ & $0.039$ & $0.039$\\
+                & $(0.096)$ & $(0.190)$ & $(0.191)$ & $(0.096)$ & $(0.191)$\\
+\varname{Native} & $-0.513$ & $-0.513$ & $-0.513$ & $-0.801^{**}$ & $-0.801$\\
+                 & $(0.340)$ & $(0.556)$ & $(0.557)$ & $(0.403)$ & $(0.619)$\\
+\varname{Mideast} & $0.005$ & $0.005$ & $0.005$ & $0.047$ & $0.047$\\
+                  & $(0.222)$ & $(0.641)$ & $(0.639)$ & $(0.223)$ & $(0.658)$\\
+\addlinespace[0.35em]
+\multicolumn{6}{@{}l}{\textit{Physical characteristics}}\\[0.25em]
+\varname{BMI} & $0.537^{***}$ & $0.537^{*}$ & $0.537^{*}$ & $0.557^{***}$ & $0.557^{*}$\\
+              & $(0.134)$ & $(0.267)$ & $(0.269)$ & $(0.134)$ & $(0.272)$\\
+\varname{BMI2} & $-0.010^{***}$ & $-0.010^{*}$ & $-0.010^{*}$ & $-0.010^{***}$ & $-0.010^{*}$\\
+               & $(0.003)$ & $(0.006)$ & $(0.006)$ & $(0.003)$ & $(0.006)$\\
+\addlinespace[0.35em]
+\multicolumn{6}{@{}l}{\textit{Family background}}\\[0.25em]
+\varname{college_dad} & $0.536^{***}$ & $0.536$ & $0.536$ & $0.509^{***}$ & $0.509$\\
+                      & $(0.169)$ & $(0.497)$ & $(0.494)$ & $(0.172)$ & $(0.504)$\\
+\varname{college_mom} & $-0.651^{***}$ & $-0.651^{**}$ & $-0.651^{**}$ & $-0.645^{***}$ & $-0.645^{*}$\\
+                      & $(0.122)$ & $(0.301)$ & $(0.304)$ & $(0.123)$ & $(0.312)$\\
+\varname{ParentsDivorce} & \textcolor{red}{$-0.659^{***}$} & \textcolor{red}{$-0.659^{***}$} & \textcolor{red}{$-0.659^{***}$} & \textcolor{red}{$-0.677^{***}$} & \textcolor{red}{$-0.677^{***}$}\\
+                         & $(0.102)$ & $(0.234)$ & $(0.228)$ & $(0.102)$ & $(0.229)$\\
+\varname{Siblings} & $0.198^{***}$ & $0.198^{**}$ & $0.198^{**}$ & $0.200^{***}$ & $0.200^{***}$\\
+                   & $(0.032)$ & $(0.076)$ & $(0.077)$ & $(0.033)$ & $(0.067)$\\
+\addlinespace[0.35em]
+\multicolumn{6}{@{}l}{\textit{Prior hookup experience}}\\[0.25em]
+\varname{hookup_highschool} & $0.053^{***}$ & $0.053^{***}$ & $0.053^{***}$ & $0.054^{***}$ & $0.054^{***}$\\
+                            & $(0.003)$ & $(0.007)$ & $(0.007)$ & $(0.003)$ & $(0.007)$\\
+\addlinespace[0.35em]
+Intercept & \textcolor{red}{$-5.408^{***}$} & \textcolor{red}{$-5.408$} & \textcolor{red}{$-5.408$} & \textcolor{red}{$-5.784^{***}$} & \textcolor{red}{$-5.784$}\\
+          & \textcolor{red}{$(1.624)$} & \textcolor{red}{$(4.054)$} & \textcolor{red}{$(4.044)$} & \textcolor{red}{$(1.631)$} & \textcolor{red}{$(4.021)$}\\
+\midrule
+Observations & $233$ & $233$ & $233$ & $227$ & $227$\\
+Clusters & --- & $23$ & $22$ & --- & $16$\\
+Log-likelihood & $-862.527$ & $-862.527$ & $-862.527$ & $-840.922$ & $-840.922$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{0.98\linewidth}
+\scriptsize
+\textit{Notes:} Parentheses contain standard errors. Columns (1) and (4) are
+model-based; columns (2), (3), and (5) use CR1 clustered standard errors.
+Clustered $p$-values use $t_{G-1}$. Columns (4) and (5) exclude singleton
+houses. $^{*}p<0.10$,
+$^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{center}
+
+\enlargethispage{2\baselineskip}
+\begingroup
+\footnotesize
+\smallskip
+\noindent\textit{Interpreting the Poisson coefficients.}
+Holding the other regressors fixed, write the conditional mean under the
+log-link specification as $\mu(x)=\E[Y\mid x]=\exp(a+\beta x)$. Then
+\[
+    \frac{\mu(x+1)}{\mu(x)}
+    =\frac{\exp[a+\beta(x+1)]}{\exp(a+\beta x)}
+    =\exp(\beta),
+    \qquad
+    \frac{\mu(x+1)-\mu(x)}{\mu(x)}=\exp(\beta)-1.
+\]
+Thus, the percentage change is $100[\exp(\beta)-1]\%$; for a dummy, this
+compares $x=1$ with $x=0$. In Question 5, $\widehat\beta=0.053$ for
+\varname{hookup_highschool} implies approximately $5.5\%$ more expected
+hookups, while $\widehat\beta=-0.659$ for \varname{ParentsDivorce} implies
+approximately $48.2\%$ fewer expected hookups.
+\par
+\endgroup
+
+\end{document}

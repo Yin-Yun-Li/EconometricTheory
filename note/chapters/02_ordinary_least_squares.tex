@@ -435,31 +435,88 @@ For consistency of OLS, suppose:
     \setlength{\parsep}{0pt}
     \item \textbf{Implicit assumptions.}
     The relevant random variables have finite second moments:
-    $\E(Y^2)<\infty$ and $\E\norm{\mathbf{X}}^2<\infty$.
+    $\E(y_i^2)<\infty$ and $\E\norm{\mathbf{x}_i}^2<\infty$.
 
     \item \textbf{Moment condition and endogeneity.}
-    Here $\boldsymbol{\beta}$ is the population-regression coefficient and
-    $\varepsilon_i=y_i-\mathbf{x}_i'\boldsymbol{\beta}$ is the projection error. Therefore
-    $\E(\mathbf{x}_i\varepsilon_i)=0$ follows from the population normal equations; it
-    is not an additional assumption and does not require a linear CEF.
+    Here $\boldsymbol{\beta}$ is the population linear-projection coefficient,
+    \[
+        \boldsymbol{\beta}
+        =\argmin_{\mathbf b\in\mathbb R^k}
+          \E\!\left[(y_i-\mathbf{x}_i'\mathbf b)^2\right],
+    \]
+    and
+    $\varepsilon_i=y_i-\mathbf{x}_i'\boldsymbol{\beta}$ is the projection
+    error. The first-order condition for the population projection is
+    \[
+    \begin{aligned}
+        \mathbf 0
+        &=\E\!\left[\mathbf{x}_i
+          (y_i-\mathbf{x}_i'\boldsymbol{\beta})\right]\\
+        &=\E(\mathbf{x}_iy_i)
+          -\E(\mathbf{x}_i\mathbf{x}_i')\boldsymbol{\beta}
+          =\E(\mathbf{x}_i\varepsilon_i).
+    \end{aligned}
+    \]
+    Thus $\E(\mathbf{x}_i\varepsilon_i)=\mathbf 0$ follows from the
+    population normal equations; it is not an additional assumption and does
+    not require a linear CEF.
 
     To distinguish this statistical projection from a structural parameter,
     suppose instead that
     \[
         y_i=\mathbf{x}_i'\boldsymbol{\theta}+u_i,
     \]
-    where $\beta_0$ is the structural coefficient of interest. The population
-    projection coefficient is then
+    where $\boldsymbol{\theta}$ is the structural coefficient of interest.
+    Substituting the structural equation into the projection error gives
+    \[
+        \varepsilon_i
+        =y_i-\mathbf{x}_i'\boldsymbol{\beta}
+        =\mathbf{x}_i'(\boldsymbol{\theta}-\boldsymbol{\beta})+u_i.
+    \]
+    Applying the population normal equation,
+    \[
+    \begin{aligned}
+        \mathbf 0
+        &=\E(\mathbf{x}_i\varepsilon_i)\\
+        &=\E\!\left[
+          \mathbf{x}_i\mathbf{x}_i'
+          (\boldsymbol{\theta}-\boldsymbol{\beta})
+          +\mathbf{x}_iu_i\right]\\
+        &=\mathbf{Q}_{xx}
+          (\boldsymbol{\theta}-\boldsymbol{\beta})
+          +\E(\mathbf{x}_iu_i).
+    \end{aligned}
+    \]
+    Therefore,
+    \[
+        \mathbf{Q}_{xx}
+        (\boldsymbol{\beta}-\boldsymbol{\theta})
+        =\E(\mathbf{x}_iu_i).
+    \]
+    Because $\mathbf{Q}_{xx}$ is positive definite and hence invertible, the
+    population projection coefficient is
     \[
         \boldsymbol{\beta}
         =\boldsymbol{\theta}+\mathbf{Q}_{xx}^{-1}\E(\mathbf{x}_iu_i).
     \]
-    If $\E(\mathbf{x}_iu_i)\ne0$, then $\mathbf{x}_i$ is endogenous: OLS is still consistent
-    for the projection coefficient $\boldsymbol{\beta}$, but not for the structural
-    coefficient $\boldsymbol{\theta}$. Thus the projection moment condition does not solve
-    endogeneity; it changes the estimand. Moreover, this subsection concerns
-    consistency. Finite-sample conditional unbiasedness for $\beta_0$ uses the
-    stronger condition $\E(u\mid \mathbf{X})=0$.
+    If $\E(\mathbf{x}_iu_i)=\mathbf 0$, then
+    $\boldsymbol{\beta}=\boldsymbol{\theta}$. If instead
+    $\E(\mathbf{x}_iu_i)\ne\mathbf 0$, then $\mathbf{x}_i$ is endogenous: OLS
+    is still consistent for the projection coefficient $\boldsymbol{\beta}$,
+    but not for the structural coefficient $\boldsymbol{\theta}$. Thus the
+    projection moment condition does not solve endogeneity; it changes the
+    estimand.
+
+    Moreover, this subsection concerns consistency. In the stacked structural
+    model
+    \[
+        \mathbf y=\mathbf X\boldsymbol{\theta}+\mathbf u,
+        \qquad
+        \mathbf u=(u_1,\ldots,u_n)',
+    \]
+    finite-sample conditional unbiasedness of OLS for
+    $\boldsymbol{\theta}$ uses the stronger condition
+    $\E(\mathbf u\mid\mathbf X)=\mathbf 0$.
 \end{enumerate}
 \end{remark}
 
